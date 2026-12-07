@@ -407,6 +407,14 @@ const CHARS = {
   kafka:{ru:"Кафка Хибино", en:"Kafka Hibino", img:"ch/kafka", al:["кафка","кайдзю номер 8","кайдзю №8"], looks:"front", top:0.033},
   aang:{ru:"Аватар Аанг", en:"Avatar Aang", img:"ch/aang", al:["аанг","аватар"], looks:"front", top:0.001, cls:0.92},
   momo:{ru:"Момо Аясе", en:"Momo Ayase", img:"ch/momo", al:["момо","аясе","аясэ"], looks:"front", top:0.009, cls:0.92},
+  sakura:{ru:"Сакура Харуно", en:"Sakura Haruno", img:"ch/sakura", al:["сакура","харуно"], looks:"front", top:0.003, cls:0.92},
+  hange:{ru:"Ханджи Зоэ", en:"Hange Zoe", img:"ch/hange", al:["ханджи","ханжи","хандзи","зоэ","hanji"], looks:"front", top:0.003},
+  david:{ru:"Дэвид Мартинес", en:"David Martinez", img:"ch/david", al:["дэвид","девид","давид","мартинес"], looks:"front", top:0.014},
+  genos:{ru:"Генос", en:"Genos", img:"ch/genos", al:["генос","генас"], looks:"left", top:0.01},
+  megumi:{ru:"Мэгуми Фусигуро", en:"Megumi Fushiguro", img:"ch/megumi", al:["мегуми","фусигуро","фушигуро"], looks:"front", top:0.03, cls:0.92},
+  yujiro:{ru:"Юдзиро Ханма", en:"Yujiro Hanma", img:"ch/yujiro", al:["юджиро","юдзиро","юрджиро","ханма"], looks:"front", top:0.004, cls:1.06},
+  igris:{ru:"Игрис", en:"Igris", img:"ch/igris", al:["игрис"], looks:"left", top:0.027},
+  sasuke:{ru:"Саске Учиха", en:"Sasuke Uchiha", img:"ch/sasuke", al:["саске","учиха саске"], looks:"left", top:0.024},
 };
 // Наборы «царя горы» — твои пулы по возрастанию силы; арт у персонажа один на все пулы
 const SETS = [
@@ -422,6 +430,8 @@ const SETS = [
    list:"naruto vash sukuna eren geto yoh yuji levi okarun toji tanjiro dante luffy saitama okabe"},
   {name:"Пул 6", note:"батл №38 с Даней", guest:"У Дани", winner:"saitama",
    list:"baki guts giyu katara reze itachi akaza luffy dio kenpachi sukuna shanks madara gojo ichigo jinwoo saitama light"},
+  {name:"Пул 7", note:"батл №44 с Олей", guest:"У Оли", winner:"light",
+   list:"sakura hange katara david reze genos megumi akaza yujiro igris aang sasuke luffy gojo jinwoo light saitama"},
 ].map(s=>({...s, list:s.list.split(" ").map(c=>({c, img:CHARS[c].img||"-"}))}));
 
 const HASHIRA = [
@@ -830,7 +840,8 @@ let K=null; // {set, champ, next, streak, beaten:[], busy}
 // рост в толпе относительно взрослого (1): подростки и мелкие ниже, громилы выше
 const CROWD_H={rocklee:.86, ren:.82, yoh:.84, hao:.84, okarun:.8, tanjiro:.84, nezuko:.78, katara:.84, aang:.78, momo:.84, kafka:1.08, naruto:.8, shikamaru:.88,
   denji:.92, yuji:.95, luffy:.9, levi:.86, maki:.93, reze:.88, makima:.93, light:.96, thorfinn:.9, ichigo:.95, saitama:.96, akaza:.95,
-  baki:.94, gojo:1.08, todo:1.06, kenpachi:1.08, guts:1.05, dio:1.05, geto:1.05, toji:1.03, shanks:1.02, vash:1.03, dante:1.03};
+  baki:.94, gojo:1.08, todo:1.06, kenpachi:1.08, guts:1.05, dio:1.05, geto:1.05, toji:1.03, shanks:1.02, vash:1.03, dante:1.03,
+  sakura:.84, megumi:.9, david:.95, yujiro:1.08, igris:1.05};
 function crowdFig(f,i){
   const c=CHARS[f.c], h=(CROWD_H[f.c]||1)*(i%2?.9:1)*0.9; // задний ряд чуть меньше — даль
   return `<span><img src="img/th/${f.img.slice(3)}.png" onerror="this.onerror=null;this.src='img/${f.img}.png'" alt="" style="height:${(100*h/(1-(c.top||0))).toFixed(1)}%"></span>`;
