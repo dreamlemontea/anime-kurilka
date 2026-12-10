@@ -865,7 +865,15 @@ function setArt(el,f){
   const F=88*(c.cls||1), part=c.part||1, boxh=F*part/(1-(c.top||0));
   el.style.setProperty("--flip",flip); el.style.setProperty("--boxh",boxh+"%"); el.style.setProperty("--boxb",F*(1-part)+"%");
   el.classList.toggle("fade",!!c.fade);
-  img.style.display=none?"none":""; if(!none) img.src=`img/${f.img}.png`;
+  img.style.display=none?"none":"";
+  // пока новый арт не загрузился, старый не показываем (иначе браузер держит прежнюю картинку)
+  if(!none){ const src=`img/${f.img}.png`;
+    if(img.getAttribute("src")!==src){
+      img.style.visibility="hidden";
+      img.onload=()=>{ if(img.getAttribute("src")===src) img.style.visibility=""; };
+      img.src=src; if(img.complete&&img.naturalWidth) img.onload();
+    } else img.style.visibility="";
+  }
   el.classList.toggle("noimg",none); el.dataset.letter=CHARS[f.c].ru[0];
 }
 function startKing(k){
@@ -887,6 +895,8 @@ function showRound(){
   newEl.querySelector(".crown").style.display="none";
   ["fA","fB"].forEach(id=>$(id).classList.remove("win","lose","enterL","enterR"));
   void newEl.offsetWidth; newEl.classList.add(K.side==="A"?"enterR":"enterL");
+  // заранее грузим следующих двух, чтобы к выезду арт уже был в кэше
+  [1,2].forEach(d=>{ const f=s.list[K.next+d]; if(f&&f.img!=="-"){ const im=new Image(); im.src=`img/${f.img}.png`; } });
 }
 function pick(side){
   if(!K||K.busy) return; K.busy=true;
