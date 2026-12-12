@@ -415,6 +415,14 @@ const CHARS = {
   yujiro:{ru:"Юдзиро Ханма", en:"Yujiro Hanma", img:"ch/yujiro", al:["юджиро","юдзиро","юрджиро","ханма"], looks:"front", top:0.004, cls:1.06},
   igris:{ru:"Игрис", en:"Igris", img:"ch/igris", al:["игрис"], looks:"left", top:0.027},
   sasuke:{ru:"Саске Учиха", en:"Sasuke Uchiha", img:"ch/sasuke", al:["саске","учиха саске"], looks:"left", top:0.024},
+  kenshin:{ru:"Химура Кэнсин", en:"Himura Kenshin", img:"ch/kenshin", al:["кэнсин","кенсин","кеншин","химура","баттосай"], looks:"left", top:0.014},
+  rangiku:{ru:"Мацумото Рангику", en:"Rangiku Matsumoto", img:"ch/rangiku", al:["рангику","мацумото"], looks:"left", top:0.004},
+  konan:{ru:"Конан", en:"Konan", img:"ch/konan", al:["конан"], looks:"right", top:0.014},
+  tengen:{ru:"Тенген Узуи", en:"Tengen Uzui", img:"ch/tengen", al:["тенген","узуи","удзуй","тэнгэн"], looks:"left", top:0.003},
+  sanji:{ru:"Санджи", en:"Sanji", img:"ch/sanji", al:["санджи","сандзи","винсмок санджи"], looks:"left", top:0.003},
+  hitsugaya:{ru:"Хицугая Тоширо", en:"Toshiro Hitsugaya", img:"ch/hitsugaya", al:["хицугая","тоширо","тосиро","хитсугая"], looks:"right", top:0.024, cls:0.92},
+  wanglin:{ru:"Ван Лин", en:"Wang Lin", img:"ch/wanglin", al:["ван лин","ванлин"], looks:"left", top:0.013},
+  frieren:{ru:"Фрирен", en:"Frieren", img:"ch/frieren", al:["фрирен","фририн"], looks:"right", top:0.023, cls:0.92},
 };
 // Наборы «царя горы» — твои пулы по возрастанию силы; арт у персонажа один на все пулы
 const SETS = [
@@ -432,6 +440,8 @@ const SETS = [
    list:"baki guts giyu katara reze itachi akaza luffy dio kenpachi sukuna shanks madara gojo ichigo jinwoo saitama light"},
   {name:"Пул 7", note:"батл №44 с Олей", guest:"У Оли", winner:"light",
    list:"sakura hange katara david reze genos megumi akaza yujiro igris aang sasuke luffy gojo jinwoo light saitama"},
+  {name:"Пул 8", note:"батл №49 с Claude", guest:"У Claude", winner:"light",
+   list:"kenshin rangiku maki baki konan tengen sanji hitsugaya dio wanglin frieren shanks naruto gojo dante jinwoo light saitama"},
 ].map(s=>({...s, list:s.list.split(" ").map(c=>({c, img:CHARS[c].img||"-"}))}));
 
 const HASHIRA = [
@@ -838,7 +848,7 @@ const hue=s=>{ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return `hs
 let K=null; // {set, champ, next, streak, beaten:[], busy}
 
 // рост в толпе относительно взрослого (1): подростки и мелкие ниже, громилы выше
-const CROWD_H={rocklee:.86, ren:.82, yoh:.84, hao:.84, okarun:.8, tanjiro:.84, nezuko:.78, katara:.84, aang:.78, momo:.84, kafka:1.08, naruto:.8, shikamaru:.88,
+const CROWD_H={hitsugaya:.8, frieren:.78, kenshin:.9, tengen:1.08, rocklee:.86, ren:.82, yoh:.84, hao:.84, okarun:.8, tanjiro:.84, nezuko:.78, katara:.84, aang:.78, momo:.84, kafka:1.08, naruto:.8, shikamaru:.88,
   denji:.92, yuji:.95, luffy:.9, levi:.86, maki:.93, reze:.88, makima:.93, light:.96, thorfinn:.9, ichigo:.95, saitama:.96, akaza:.95,
   baki:.94, gojo:1.08, todo:1.06, kenpachi:1.08, guts:1.05, dio:1.05, geto:1.05, toji:1.03, shanks:1.02, vash:1.03, dante:1.03,
   sakura:.84, megumi:.9, david:.95, yujiro:1.08, igris:1.05};
