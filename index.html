@@ -156,6 +156,24 @@ input[type=text]:focus{border-color:var(--accent)}
 .music input{width:96px;accent-color:var(--accent)}
 .back{background:none;color:var(--muted);padding:0 0 10px;font-size:14px}
 
+/* квиз: карточка с вопросом переворачивается на картинку с ответом */
+.setcard .ico img{width:100%;height:100%;object-fit:contain;padding:4px}
+.qflip{perspective:1200px;height:min(36vh,280px);margin-bottom:10px}
+.qinner{position:relative;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.qflip.done .qinner{transform:rotateY(180deg)}
+.qflip.instant .qinner{transition:none}
+.qface{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:var(--card);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.qfront div{padding:18px 16px;font-size:21px;font-weight:800;line-height:1.25;text-align:center}
+.qback{transform:rotateY(180deg);background:radial-gradient(circle at 50% 40%,#34344c,#17171f 75%)}
+.qback img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.qback .qa{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 12px;text-align:center;font-weight:800;font-size:20px;background:linear-gradient(transparent,#000d)}
+.qflip.right .qback{box-shadow:inset 0 0 0 4px var(--ok)}
+.qflip.wrong .qback{box-shadow:inset 0 0 0 4px var(--bad)}
+#qOpts button:disabled{cursor:default}
+#qOpts button.dim{opacity:.4}
+#qType .row{margin-top:8px}
+
 .set{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px}
 .set label{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
 .set input{margin-top:4px;accent-color:var(--accent)}
@@ -230,6 +248,7 @@ html:has(body.stolpmode){background:#0b0b0d}
 <div class="tabs">
   <button class="tab on" data-s="king">Царь горы</button>
   <button class="tab" data-s="guess">Угадай</button>
+  <button class="tab" data-s="quiz">Квиз</button>
   <button class="tab gear" data-s="settings">⚙︎</button>
 </div>
 
@@ -302,6 +321,39 @@ html:has(body.stolpmode){background:#0b0b0d}
   </div>
 </section>
 
+<!-- КВИЗ: вопросы по тайтлам, общая база в quiz.json -->
+<section class="screen" id="quiz">
+  <div id="qPick">
+    <h1>Квиз</h1>
+    <div class="seg" id="qLevel">
+      <button data-l="easy">Лёгкий<small>4 варианта</small></button>
+      <button data-l="hard">Сложный<small>вписать самому</small></button>
+    </div>
+    <div class="sets" id="qList"></div>
+  </div>
+  <div id="qRun" style="display:none">
+    <div class="topline"><button class="back" id="qMenu">← Меню</button>
+      <div class="music"><button id="qToggle" aria-label="Музыка">🔊</button><input type="range" id="qVol" min="0" max="100" aria-label="Громкость музыки"></div></div>
+    <div class="prog"><span>Вопрос <b id="qNum"></b></span><span>Верно <b id="qPts">0</b></span></div>
+    <div class="timer"><div id="qBar"></div></div>
+    <div class="qflip" id="qCard"><div class="qinner">
+      <div class="qface qfront"><div id="qQ"></div></div>
+      <div class="qface qback"><img id="qImg" alt=""><div class="qa" id="qA"></div></div>
+    </div></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="qType"><div class="inputwrap"><input type="text" id="qInp" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Твой ответ"></div>
+      <div class="row"><button class="btn" id="qGo">Ответить</button><button class="btn ghost" id="qSkip">Не знаю</button></div></div>
+    <div class="row" id="qNextRow" style="display:none"><button class="btn" id="qNext">Дальше →</button></div>
+  </div>
+  <div id="qEnd" style="display:none">
+    <div class="result" style="display:block">
+      <div class="big" id="qRes"></div>
+      <div class="row"><button class="btn" id="qAgain">Ещё раз</button><button class="btn ghost" id="qBack">К тайтлам</button></div>
+      <div class="row"><button class="btn ghost" id="qShare">Поделиться</button></div>
+    </div>
+    <div class="answers" id="qAns"></div>
+  </div>
+</section>
 
 <!-- УГАДАЙ СТОЛПА: отдельная игра по выпуску №35 (ссылка ?startapp=stolp) -->
 <section class="screen" id="stolp">
@@ -929,7 +981,7 @@ function endKing(){
   $("kName").textContent=c.ru;
   $("kStat").textContent = beat.length ? `Твой царь горы. Уложил подряд: ${beat.length}` : "Твой царь горы";
   $("kPath").innerHTML=beat.map(id=>`<span>${CHARS[id].ru}</span>`).join("");
-  $("kGuest").textContent = !s.winner ? "" : `${s.guest?s.guest+" в выпуске":"В выпуске"} победил ${CHARS[s.winner].ru}` + (s.winner===w.c?". Совпало!":"");
+  $("kGuest").textContent = !s.winner ? "" : `В выпуске победил ${CHARS[s.winner].ru}` + (s.winner===w.c?". Совпало!":"");
   window.scrollTo({top:0,behavior:"smooth"});
   celebrate();
 }
@@ -946,16 +998,21 @@ try{ mOn=localStorage.getItem("musicOn")!=="0"; mVol=+(localStorage.getItem("mus
 const inBattle=()=>$("kPlay").style.display==="block" && $("king").classList.contains("on");
 const stolpMusic=new Audio("audio/stolp.m4a"); stolpMusic.loop=true; stolpMusic.preload="none";
 const inStolp=()=>$("stolp").classList.contains("on") && $("sPlay").style.display==="block";
+// квиз: трек Руслана «Сина, Мария и Роза» с припева (27,9 с), очень тихо
+const quizMusic=new Audio("audio/quiz.m4a"); quizMusic.loop=true; quizMusic.preload="none";
+const inQuiz=()=>$("quiz").classList.contains("on") && $("qRun").style.display==="block";
 function musicSync(){
   music.volume=mVol/100; stolpMusic.volume=Math.min(1,mVol/100*0.35); // опенинг заметно тише боёв
-  ["mToggle","sToggle"].forEach(id=>$(id).textContent = mOn&&mVol>0 ? "🔊" : "🔇"); $("mVol").value=$("sVol").value=mVol;
+  quizMusic.volume=Math.min(1,mVol/100*0.25);
+  ["mToggle","sToggle","qToggle"].forEach(id=>$(id).textContent = mOn&&mVol>0 ? "🔊" : "🔇"); $("mVol").value=$("sVol").value=$("qVol").value=mVol;
   const on=mOn && mVol>0 && !document.hidden;
   if(on && inBattle()) music.play().catch(()=>{}); else music.pause();
   if(on && inStolp()) stolpMusic.play().catch(()=>{}); else stolpMusic.pause();
+  if(on && inQuiz()) quizMusic.play().catch(()=>{}); else quizMusic.pause();
 }
 const musicSave=()=>{ try{ localStorage.setItem("musicOn",mOn?"1":"0"); localStorage.setItem("musicVol",mVol); }catch(e){} };
-$("mToggle").onclick=$("sToggle").onclick=()=>{ mOn=!mOn; if(mOn&&mVol===0) mVol=20; musicSave(); musicSync(); };
-$("mVol").oninput=$("sVol").oninput=e=>{ mVol=+e.target.value; mOn=mVol>0; musicSave(); musicSync(); };
+$("mToggle").onclick=$("sToggle").onclick=$("qToggle").onclick=()=>{ mOn=!mOn; if(mOn&&mVol===0) mVol=20; musicSave(); musicSync(); };
+$("mVol").oninput=$("sVol").oninput=$("qVol").oninput=e=>{ mVol=+e.target.value; mOn=mVol>0; musicSave(); musicSync(); };
 document.addEventListener("visibilitychange",musicSync);
 setInterval(musicSync,500); // старт/стоп при входе в бой, финале, меню и смене вкладки
 musicSync();
@@ -1067,6 +1124,111 @@ function sEnd(){
 }
 $("sShare").onclick=()=>shareText(`Угадай столпа: ${S?S.pts:0} из 27. Сможешь больше?`, "stolp");
 
+// ================= КВИЗ =================
+// Общая база вопросов — quiz.json (тайтлы + вопросы с пометкой тайтла). Грузится, только когда открыли «Квиз».
+const Q_SEC=20; // секунд на вопрос
+let QDB=null, Q=null, qLevel="easy";
+try{ qLevel=localStorage.getItem("quizLevel2")||"easy"; }catch(e){}
+const paintQLevel=()=>document.querySelectorAll("#qLevel button").forEach(b=>b.classList.toggle("on",b.dataset.l===qLevel));
+document.querySelectorAll("#qLevel button").forEach(b=>b.onclick=()=>{ qLevel=b.dataset.l; try{ localStorage.setItem("quizLevel2",qLevel); }catch(e){} paintQLevel(); });
+paintQLevel();
+const qView=v=>{ ["qPick","qRun","qEnd"].forEach(id=>$(id).style.display=id===v?"block":"none"); musicSync(); };
+function loadQuiz(){
+  if(!QDB) QDB=fetch("quiz.json",{cache:"no-cache"}).then(r=>r.json()).then(db=>{ paintQuizList(db); return db; })
+    .catch(()=>{ QDB=null; $("qList").innerHTML=`<p class="sub">Не загрузилось. Проверь интернет и открой вкладку ещё раз.</p>`; });
+  return QDB;
+}
+function paintQuizList(db){
+  $("qList").innerHTML=db.titles.map(t=>{
+    const n=Math.min(10, db.questions.filter(q=>q.t===t.id).length);
+    return `<button class="setcard" data-id="${t.id}"><div class="ico">${t.cover?`<img src="img/quiz/${t.cover}" alt="">`:"❓"}</div>
+      <div><b>${t.name}</b><small style="display:block">${n} вопросов</small></div></button>`;
+  }).join("");
+  document.querySelectorAll("#qList .setcard").forEach(b=>b.onclick=()=>startQuiz(b.dataset.id));
+}
+async function startQuiz(id){
+  if(mOn&&mVol>0) quizMusic.play().catch(()=>{}); // прямо из нажатия: iPhone иначе не даст играть звук
+  const db=await loadQuiz(); if(!db) return;
+  const t=db.titles.find(x=>x.id===id); if(!t) return;
+  const qs=db.questions.filter(q=>q.t===id).slice(0,10);
+  qs.forEach(q=>{ if(q.img){ const i=new Image(); i.src="img/quiz/"+q.img; } }); // картинки заранее: они на обороте карточки
+  if(Q) clearInterval(Q.timer);
+  Q={t, qs, i:0, pts:0, log:[], hard:qLevel==="hard"};
+  qView("qRun"); qShow();
+}
+function qShow(){
+  const q=Q.qs[Q.i];
+  $("qNum").textContent=`${Q.i+1} из ${Q.qs.length}`; $("qPts").textContent=Q.pts;
+  const card=$("qCard"); card.className="qflip instant"; void card.offsetWidth; card.className="qflip";
+  $("qQ").textContent=q.q; $("qA").textContent=q.a;
+  $("qImg").removeAttribute("src"); if(q.img) $("qImg").src="img/quiz/"+q.img;
+  $("qNextRow").style.display="none";
+  $("qOpts").style.display=Q.hard?"none":"grid"; $("qType").style.display=Q.hard?"block":"none";
+  if(Q.hard){ $("qInp").value=""; $("qInp").className=""; $("qInp").disabled=false; $("qInp").focus(); }
+  else {
+    $("qOpts").innerHTML=[q.a,...q.w].sort(()=>Math.random()-.5).map(o=>`<button>${o}</button>`).join("");
+    $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>qAnswer(b.textContent===q.a, b));
+  }
+  Q.left=Q_SEC*10; $("qBar").style.width="100%"; $("qBar").style.background="var(--ok)";
+  clearInterval(Q.timer);
+  Q.timer=setInterval(()=>{ Q.left--; const k=Q.left/(Q_SEC*10);
+    $("qBar").style.width=k*100+"%"; if(k<.3) $("qBar").style.background="var(--bad)";
+    if(Q.left<=0) qAnswer(false,null,true); },100);
+}
+// звук ответа (синтез, без файлов): верно — короткий «дзынь» вверх, неверно — низкий «бзз»; громкость от ползунка музыки
+let qAC=null;
+function qSound(ok){
+  if(!mOn||mVol<=0) return;
+  try{
+    qAC=qAC||new (window.AudioContext||window.webkitAudioContext)(); if(qAC.state==="suspended") qAC.resume();
+    const t=qAC.currentTime, vol=Math.min(.5,mVol/100);
+    const tone=(f,st,dur,type,k=1)=>{ const o=qAC.createOscillator(), g=qAC.createGain(); o.type=type; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+st); g.gain.linearRampToValueAtTime(vol*k,t+st+.01); g.gain.exponentialRampToValueAtTime(.001,t+st+dur);
+      o.connect(g).connect(qAC.destination); o.start(t+st); o.stop(t+st+dur+.02); };
+    if(ok){ tone(880,0,.18,"sine"); tone(1318.5,.09,.32,"sine"); }
+    else { tone(196,0,.38,"square",.3); tone(185,0,.38,"sawtooth",.3); } // «бзз» резкий, поэтому тише
+  }catch(e){}
+}
+// сложный уровень: ответ + варианты из al, опечатки прощаются
+function qMatch(text,q){
+  const s=norm(text); if(!s) return false;
+  return [q.a,...(q.al||[])].some(v=>{ v=norm(v); return lev(s,v)<=tol(v.length); });
+}
+function qAnswer(ok, btn, timeout){
+  if(Q.answered===Q.i) return; Q.answered=Q.i; clearInterval(Q.timer);
+  const q=Q.qs[Q.i];
+  if(!Q.hard) $("qOpts").querySelectorAll("button").forEach(x=>{ x.disabled=true;
+    if(x.textContent===q.a) x.classList.add("y"); else if(x===btn) x.classList.add("n"); else x.classList.add("dim"); });
+  else { $("qInp").disabled=true; $("qInp").blur(); }
+  if(ok) Q.pts++;
+  Q.log.push({a:q.a, ok});
+  $("qPts").textContent=Q.pts;
+  $("qCard").classList.add("done", ok?"right":"wrong");
+  haptic(ok?"success":"error"); qSound(ok);
+  $("qNext").textContent = Q.i+1<Q.qs.length ? "Дальше →" : "Итог";
+  if(Q.hard) $("qType").style.display="none";
+  $("qNextRow").style.display="flex";
+}
+$("qGo").onclick=()=>{ if($("qInp").value.trim()) qAnswer(qMatch($("qInp").value,Q.qs[Q.i])); };
+$("qInp").onkeydown=e=>{ if(e.key==="Enter") $("qGo").click(); };
+$("qSkip").onclick=()=>qAnswer(false);
+$("qNext").onclick=()=>{ Q.i++; Q.i<Q.qs.length ? qShow() : qFinish(); };
+function qFinish(){
+  const n=Q.qs.length, p=Q.pts;
+  $("qRes").textContent=`${p} из ${n}`;
+  $("qAns").innerHTML=Q.log.map((l,i)=>`<div><span>${i+1}. ${l.a}</span><span class="${l.ok?"y":"n"}">${l.ok?"✓":"✗"}</span></div>`).join("");
+  qView("qEnd"); window.scrollTo({top:0,behavior:"smooth"});
+  if(p===n) celebrate();
+}
+$("qMenu").onclick=$("qBack").onclick=()=>{ if(Q) clearInterval(Q.timer); Q=null; qView("qPick"); };
+$("qAgain").onclick=()=>startQuiz(Q.t.id);
+$("qShare").onclick=()=>shareText(`Квиз «${Q.t.name}»: ${Q.pts} из ${Q.qs.length}. А ты сколько наберёшь?`, "quiz_"+Q.t.id);
+function openQuiz(id){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.s==="quiz"));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="quiz"));
+  loadQuiz(); if(id) startQuiz(id);
+}
+
 // ================= ПРАЗДНИК НА WINNER =================
 const applause=new Audio("audio/applause.mp3");
 function celebrate(){
@@ -1104,6 +1266,8 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
     if($("gEnd").style.display==="block") $("gBack").click();
     if($("gGrid").style.display==="block") $("gGridBack").click();
   }
+  if(Q && t.dataset.s!=="quiz") $("qMenu").click();
+  if(t.dataset.s==="quiz"){ loadQuiz(); if(same && $("qPick").style.display!=="block") $("qMenu").click(); }
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===t.dataset.s));
 });
@@ -1117,7 +1281,7 @@ if(tg){
   if(p.button_color) r.setProperty("--accent",p.button_color);
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
-  const backs=[["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"]];
+  const backs=[["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
   const open=()=>backs.find(([v])=>$(v).style.display==="block" && $(v).closest(".screen").classList.contains("on"));
   tg.BackButton.onClick(()=>{ const b=open(); if(b) $(b[1]).click(); });
   setInterval(()=>{ open() ? tg.BackButton.show() : tg.BackButton.hide(); },300);
@@ -1125,6 +1289,7 @@ if(tg){
 // Ссылка сразу на пул: t.me/anime_kurilka_bot/victorina?startapp=pool5 (или ?pool=5 на сайте)
 { const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("pool")||new URLSearchParams(location.search).get("app")||"";
   if(/stolp/i.test(sp)) openStolp();
+  else if(/^quiz/i.test(sp)) openQuiz(String(sp).split("_")[1]); // ?startapp=quiz или quiz_aot
   else { const n=+(String(sp).match(/\d+/)||[0])[0]; if(n>=1&&n<=SETS.length) startKing(n-1); } }
 </script>
 </body>
