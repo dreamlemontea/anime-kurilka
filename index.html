@@ -470,6 +470,30 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 #vList .r:nth-child(-n+3) .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vList .r:nth-child(1) .t small{color:#fff}
 .screen:not(#stolp) #qNext.btn{background:#fff;color:#000;box-shadow:none} /* не красная: рядом красный = неверный ответ */
+/* ===== СЛОЖНЫЙ УРОВЕНЬ: экран сразу собран под открытую клавиатуру (--ph = высота над ней, считает fitPlay), при печати ничего не двигается ===== */
+.fit{position:relative;height:calc(var(--ph,100vh) - 20px);min-height:280px;flex-direction:column}
+.fit[style*="block"]{display:flex!important}
+body:has(.screen.on>.fit[style*="block"]){padding-bottom:0!important}
+body:has(.screen.on>.fit[style*="block"]) .tabs{display:none} /* иначе меню мигает вместе с клавиатурой; выход — «← Меню» */
+.fit>*{flex:none}
+.fit .topline,.fit>.back{height:36px;margin:0 0 4px;align-self:stretch;text-align:left}
+.fit>.back{align-self:flex-start}
+.screen .fit .prog{position:absolute;top:0;right:0;height:36px;margin:0;align-items:center;gap:10px}
+.fit:has(.music) .prog{right:136px}
+.fit .music input{width:78px}
+.fit:has(.music) .prog span:first-child{font-size:0}
+#sPlay.fit .prog span:first-child b{font-size:14px}
+.fit #gTitle{display:none}
+.fit :is(#gStage,#sStage,#qCard){flex:1 1 0;min-height:90px;height:auto;max-height:460px;aspect-ratio:auto}
+.fit #sStage .circ{width:auto;height:96%}
+.fit #sFields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fit #sFields .f{margin:0;min-width:0}
+.fit #sFields label{white-space:nowrap}
+.fit .qfront div{font-size:19px;padding:8px 16px}
+#gRun.fit>:is(.back,.prog,.timer){order:-2}
+.fit #gMsg{order:-1;align-self:flex-start;min-height:26px;margin:0 0 -26px;padding:2px 10px;background:#000;z-index:2;font-size:13px;line-height:22px}
+.fit .sugg{top:auto;bottom:100%;margin:0;border-top:2px solid #fff;border-bottom:0}
+.fit #gMsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -557,7 +581,7 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
     <div class="answers" id="gAns"></div>
   </div>
   <div id="gGrid" style="display:none">
-    <button class="back" id="gGridBack">← К списку</button>
+    <div class="topline"><button class="back" id="gGridBack">← К списку</button><button class="back" id="gGridNew">↻ Обновить</button></div>
     <div id="gridSil"></div><div id="gridHashira"></div>
   </div>
 </section>
@@ -600,7 +624,7 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 <section class="screen" id="stolp">
   <div id="sIntro">
     <button class="back" id="sOut">← Все игры</button>
-    <img class="logo" src="img/stolp/logo.png" alt="Угадай столпа">
+    <img class="logo" src="img/stolp/logo.webp" alt="Угадай столпа">
     <div class="rules">
       <b class="h">Правила</b>
       <div>Имя <span class="pt">+1 балл</span></div>
@@ -620,7 +644,7 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
       <div class="music"><button id="sToggle" aria-label="Музыка">🔊</button><input type="range" id="sVol" min="0" max="100" aria-label="Громкость музыки"></div></div>
     <div class="prog"><span>Столп <b id="sNum"></b></span><span>Баллы <b id="sPts">0</b></span></div>
     <div id="sTimer"><div id="sBar"></div></div>
-    <div id="sStage"><img class="circ" src="img/stolp/circle.png" alt=""><img class="fig" alt="" draggable="false"><div class="badge"><span class="pt"></span></div><div class="plate"></div></div>
+    <div id="sStage"><img class="circ" src="img/stolp/circle.webp" alt=""><img class="fig" alt="" draggable="false"><div class="badge"><span class="pt"></span></div><div class="plate"></div></div>
     <div id="sFields"></div>
     <div class="row" id="sAsk"><button class="btn" id="sGo">Ответить</button><button class="btn ghost" id="sSkip">Не знаю</button></div>
     <div class="row" id="sNextRow" style="display:none"><button class="btn" id="sNext">Дальше →</button></div>
@@ -798,7 +822,7 @@ const OTHERS = `Танджиро Камадо|Tanjiro Kamado;Незуко Кам
 Пауэр|Power;Аста|Asta;Юно|Yuno;Ханма Баки|Baki Hanma;Гатс|Guts`.split(";").map(s=>{const [ru,en]=s.trim().split("|");return {ru,en,names:[ru,en]}});
 const CHAR_LIST = Object.entries(CHARS).filter(([id,c])=>c.img).map(([id,c])=>({id,...c,names:[c.ru,c.en]}));
 
-const art=p=>p.startsWith("ch/")?`img/w/${p.slice(3)}.webp`:p.startsWith("th/")?`img/${p}.webp`:`img/${p}.png`; // лёгкие копии делает tools/webp.py
+const art=p=>p.startsWith("stolp/")?`img/${p}.webp`:p.startsWith("ch/")?`img/w/${p.slice(3)}.webp`:p.startsWith("th/")?`img/${p}.webp`:`img/${p}.png`; // лёгкие копии делает tools/webp.py
 const $=id=>document.getElementById(id);
 
 // ================= РАСПОЗНАВАНИЕ =================
@@ -881,25 +905,41 @@ function createQuiz(root, cfg){
     .sort((a,b)=>a.ru.localeCompare(b.ru,"ru"));
   let round=[], found=new Set(), misses=0, over=false;
 
+  // картинки не пересоздаём на каждый ответ: меняем только вид клетки, иначе сетка мигает
+  function paint(){
+    q(".grid").querySelectorAll(".slot").forEach(s=>{ const f=found.has(+s.dataset.i); s.classList.toggle("open",f); s.classList.toggle("missed",over&&!f); });
+    q(".score").textContent=found.size; q(".miss").textContent=misses; q(".total").textContent=round.length;
+  }
   function render(){
     q(".grid").innerHTML = round.map(i=>{
-      const it=cfg.items[i], cls=(found.has(i)?"open":over?"missed":"")+(it.img?" hasimg":"");
+      const it=cfg.items[i], cls=it.img?"hasimg":"";
       return `<div class="slot ${cls}" data-i="${i}" style="--c:${it.c||"#3b3b58"}"><div class="q">?</div>
-        ${it.img?`<img src="${art(it.img)}" alt="" draggable="false" loading="lazy">`:""}
+        ${it.img?`<img data-th="${art(it.img.replace("ch/","th/").replace("stolp/","stolp/th-"))}" data-full="${art(it.img)}" alt="" draggable="false">`:""}
         <div class="lab"><div class="nm">${it.ru}</div>${it.title?`<div class="tt">${it.title}</div>`:""}</div></div>`;
     }).join("");
-    q(".score").textContent=found.size; q(".miss").textContent=misses; q(".total").textContent=round.length;
+    if(root.offsetParent) load();
+    paint();
+  }
+  // сначала лёгкий силуэт (2–3 КБ), потом за ним полный арт; обрыв связи — пробуем ещё
+  function load(){
+    q(".grid").querySelectorAll("img[data-th]").forEach(img=>{
+      const th=img.dataset.th, full=img.dataset.full; delete img.dataset.th; let n=0;
+      const sharp=()=>{ const b=new Image(); let k=0; b.onload=()=>{ img.onload=img.onerror=null; img.src=b.src; }; b.onerror=()=>{ if(k++<8&&img.isConnected) setTimeout(()=>b.src=full+"?"+k,1500); }; b.src=full; };
+      img.onload=()=>{ img.onload=null; sharp(); };
+      img.onerror=()=>{ if(n++<8&&img.isConnected) setTimeout(()=>img.src=th+"?"+n,1000); };
+      img.src=th;
+    });
   }
   const say=(t,c)=>{ const m=q(".msg"); m.textContent=t; m.className="msg "+(c||""); };
   function hit(i,typo){
     if(found.has(i)){ say(`${cfg.items[i].ru} уже открыт`,"warn"); return; }
-    found.add(i); haptic("success"); render();
+    found.add(i); haptic("success"); paint();
     q(`.slot[data-i="${i}"]`).classList.add("pop");
     say(typo?`Засчитано: ${cfg.items[i].ru} (с опечаткой)`:`Да! ${cfg.items[i].ru}`,"ok");
     if(found.size===round.length) finish();
   }
   function wrong(t){
-    misses++; haptic("error"); render(); say(t,"bad");
+    misses++; haptic("error"); paint(); say(t,"bad");
     inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
   }
   // выбрать ответ: сначала неоткрытый из раунда, потом открытый, иначе «не тут»
@@ -923,7 +963,7 @@ function createQuiz(root, cfg){
     inp.value=""; hideSugg(); judge(s); inp.focus();
   }
   function finish(){
-    over=true; render(); hideSugg(); q(".play").style.display="none";
+    over=true; paint(); hideSugg(); q(".play").style.display="none";
     const x=found.size, n=round.length;
     q(".big").textContent=`${x} из ${n}`;
     q(".rt").textContent = x===n ? (misses?`Все! Ошибок: ${misses}`:"Все, без единой ошибки!")
@@ -962,16 +1002,17 @@ function createQuiz(root, cfg){
   q(".again").onclick=reset;
   q(".share").onclick=()=>shareText(cfg.shareLine(found.size,round.length));
   const setPh=()=>{ inp.placeholder = mode==="ac" ? "Начни писать и выбери из списка" : cfg.placeholder; hideSugg(); };
-  root.setMode=setPh; setPh(); reset();
+  root.setMode=setPh; root.load=load; root.reset=reset; setPh(); reset();
 }
 
 const shuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
+let silDeck=[];
 createQuiz(document.getElementById("gridSil"), {
   title:"Угадай по силуэту",
   sub:"Перед тобой 9 силуэтов. Впиши имя или фамилию, угаданный откроется. Порядок неважен.",
   items:CHAR_LIST, distract:[...OTHERS, ...HASHIRA],
-  pick:()=>shuffle(CHAR_LIST.map((_,i)=>i)).slice(0,9),
+  pick:()=>{ if(silDeck.length<9) silDeck=shuffle(CHAR_LIST.map((_,i)=>i)); return silDeck.splice(0,9); }, // колода: пока все не показаны, никто не повторится
   notHere:n=>`${n}? Его тут нет`,
   shareLine:(x,n)=>`Я угадал ${x} из ${n} аниме-персонажей по силуэту. А ты?`,
   placeholder:"Например: Годжо",
@@ -979,7 +1020,7 @@ createQuiz(document.getElementById("gridSil"), {
 createQuiz(document.getElementById("gridHashira"), {
   title:"Угадай всех столпов",
   sub:"«Клинок, рассекающий демонов». Назови всех 9 столпов: можно имя или фамилию, порядок любой.",
-  items:HASHIRA.map(h=>({...h,img:undefined})), distract:[...OTHERS, ...CHAR_LIST], // тут без картинок: вспоминаешь сам
+  items:HASHIRA.map((h,i)=>({...h,img:"stolp/"+["giyu","shinobu","rengoku","tengen","mitsuri","muichiro","gyomei","sanemi","obanai"][i]})), distract:[...OTHERS, ...CHAR_LIST],
   pick:()=>HASHIRA.map((_,i)=>i),
   notHere:n=>`${n} не столп`,
   shareLine:(x,n)=>`Я угадал ${x} из ${n} столпов из «Клинка, рассекающего демонов». А ты?`,
@@ -992,27 +1033,56 @@ document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{
   setRunPh();
 });
 
+// ================= КЛАВИАТУРА =================
+// Сложный уровень: место под клавиатуру занято сразу, а сама она не закрывается между вопросами. Высоту клавиатуры меряем и запоминаем.
+const touchKb=matchMedia("(hover:none) and (pointer:coarse)").matches;
+let fullH=0, fullW=0, kbH=0, kbUsed=0; try{ kbH=+localStorage.getItem("kbH")||0; }catch(e){}
+const visH=()=>window.visualViewport?visualViewport.height:innerHeight;
+const typingNow=()=>{ const a=document.activeElement; return !!a && a.matches("input[type=text],input[type=search],input:not([type])"); };
+function setPh(){ kbUsed=touchKb?(kbH||Math.round(fullH*.45)):88; document.documentElement.style.setProperty("--ph",(fullH-kbUsed)+"px"); }
+let kbT=0;
+function kbWatch(){
+  if(innerWidth!==fullW){ fullW=innerWidth; fullH=0; }
+  if(visH()>fullH){ fullH=visH(); setPh(); }
+  if(typingNow() && document.querySelector(".screen.on>.fit[style*=block]")) window.scrollTo(0,0); // айфон сам подкручивает страницу к полю
+  clearTimeout(kbT); kbT=setTimeout(()=>{
+    const k=Math.round(fullH-visH()); if(!touchKb||!typingNow()||k<120) return;
+    if(k!==kbH){ kbH=k; try{ localStorage.setItem("kbH",k); }catch(e){} }
+    if(k>kbUsed) setPh(); // клавиатура выше, чем думали: иначе закроет кнопки; если ниже — поправим со следующей игры
+  },350);
+}
+(window.visualViewport||window).addEventListener("resize",kbWatch); window.addEventListener("resize",kbWatch);
+if(window.visualViewport) visualViewport.addEventListener("scroll",kbWatch);
+kbWatch();
+function fitPlay(id,hard){ if(hard) setPh(); $(id).classList.toggle("fit",hard); if(hard) window.scrollTo(0,0); }
+// нажатие на кнопку не забирает фокус у поля, иначе клавиатура закрывается
+document.addEventListener("mousedown",e=>{ if(e.target.closest(".fit button,.fit .sugg,.play button,.play .sugg")) e.preventDefault(); });
+const kbClose=()=>{ const a=document.activeElement; if(a&&a.blur) a.blur(); };
+
 // ================= УГАДАЙ ПО ОДНОМУ (с таймером) =================
 const RUNS = [
   {id:"pic", tc:"hsl(210 55% 46%)", tile:["one","ch/gojo"], name:"Кто это?",
    items:CHAR_LIST, distract:[...OTHERS,...HASHIRA], view:"pic", n:10, sec:10},
   {id:"sil", tile:["one sil","ch/luffy"], name:"Силуэт",
    items:CHAR_LIST, distract:[...OTHERS,...HASHIRA], view:"sil", n:10, sec:10},
-  {id:"stolp", tc:"#d60010", tile:["many","stolp/giyu","stolp/shinobu","stolp/rengoku","stolp/mitsuri","stolp/tengen","stolp/muichiro","stolp/sanemi"], name:"Угадай столпа", open:true},
+  {id:"stolp", tc:"#d60010", tile:["many","stolp/th-giyu","stolp/th-shinobu","stolp/th-rengoku","stolp/th-mitsuri","stolp/th-tengen","stolp/th-muichiro","stolp/th-sanemi"], name:"Угадай столпа", open:true},
   {id:"gridSil", tile:["many","th/saitama","th/levi","th/zoro","th/light"], name:"Все силуэты", grid:true},
-  {id:"gridHashira", tc:"hsl(255 40% 46%)", tile:["many","stolp/obanai","stolp/gyomei","stolp/shinobu"], name:"Все столпы", grid:true},
+  {id:"gridHashira", tc:"hsl(255 40% 46%)", tile:["many","stolp/th-obanai","stolp/th-gyomei","stolp/th-shinobu"], name:"Все столпы", grid:true},
 ];
 $("gList").innerHTML = RUNS.map((r,k)=>`<button class="setcard${r.open?" wide":""}" data-k="${k}"${r.tc?` style="--tc:${r.tc}"`:""}><div class="tpic ${r.tile[0]}">${r.tile.slice(1).map(s=>`<img src="${art(s)}" alt="" loading="lazy">`).join("")}</div>
   <div class="cp"><b>${r.name}</b></div></button>`).join("");
 document.querySelectorAll("#gList .setcard").forEach(b=>b.onclick=()=>{
   const r=RUNS[+b.dataset.k];
-  if(r.open){ openStolp(); return; }
+  if(r.open){ openStolp(level); return; }
   if(r.grid){
     $("gPick").style.display="none"; $("gGrid").style.display="block";
     $("gridSil").style.display = r.id==="gridSil"?"block":"none";
     $("gridHashira").style.display = r.id==="gridHashira"?"block":"none";
+    $("gGridNew").style.display = r.id==="gridSil"?"":"none";
+    $(r.id).load();
   } else startRun(r);
 });
+$("gGridNew").onclick=()=>$("gridSil").reset();
 $("gGridBack").onclick=()=>{ $("gGrid").style.display="none"; $("gPick").style.display="block"; };
 
 let level="hard";
@@ -1031,7 +1101,7 @@ function startRun(cfg){
     .filter((p,k,a)=>a.findIndex(x=>x.ru===p.ru)===k)
     .map(p=>({...p, keys:[norm(p.ru),norm(p.en)].flatMap(n=>[n,...n.split(" ")])}))
     .sort((a,b)=>a.ru.localeCompare(b.ru,"ru"));
-  $("gPick").style.display="none"; $("gEnd").style.display="none"; $("gRun").style.display="block";
+  $("gPick").style.display="none"; $("gEnd").style.display="none"; $("gRun").style.display="block"; fitPlay("gRun",level!=="easy");
   $("gTitle").textContent=cfg.name; $("gPts").textContent=0; $("gPtsLab").textContent=cfg.tiers?"баллы":"очки";
   showItem();
 }
@@ -1154,7 +1224,7 @@ setRunPh();
 
 function endRun(){
   const cfg=R.cfg, x=R.log.filter(l=>l.ok).length, n=R.log.length;
-  $("gRun").style.display="none"; $("gEnd").style.display="block";
+  kbClose(); $("gRun").style.display="none"; $("gEnd").style.display="block";
   $("gRes").textContent=`${x} из ${n}`;
   $("gResPts").textContent = cfg.tiers ? `Баллы: ${R.pts} из ${n*3}` : `Очки: ${R.pts}`;
   // рейтинг пока только на этом устройстве: общий появится с сервером
@@ -1170,6 +1240,7 @@ function endRun(){
 $("gAgain").onclick=()=>startRun(R.cfg);
 $("gBack").onclick=()=>{ $("gEnd").style.display="none"; $("gPick").style.display="block"; };
 $("gMenu").onclick=()=>{ if(R){ clearInterval(R.timer); R.locked=true; R.out=true; }
+  kbClose();
   $("gRun").style.display="none"; $("gPick").style.display="block"; };
 $("gShare").onclick=()=>shareText(`«${R.cfg.name}»: угадал ${R.log.filter(l=>l.ok).length} из ${R.log.length}, ${R.pts} очков. Сможешь больше?`);
 
@@ -1381,7 +1452,7 @@ const STOLP_ORDER=[
   ["rengoku","Кёджуро Ренгоку",2],["giyu","Гию Томиока",0],["shinobu","Шинобу Кочо",1],["tengen","Тенген Узуи",3],
   ["mitsuri","Мицури Канроджи",4],["muichiro","Муичиро Токито",5],["sanemi","Санеми Шинадзугава",7],["gyomei","Гёмей Химеджима",6],["obanai","Обанай Игуро",8]];
 const STOLPS=STOLP_ORDER.map(([id,ru,h])=>{ const H=HASHIRA[h];
-  return {id, ru, img:`img/stolp/${id}.png`, first:H.first, last:[...H.last,"узуи"].filter((v,i,a)=>h===3||v!=="узуи"),
+  return {id, ru, img:`img/stolp/${id}.webp`, first:H.first, last:[...H.last,"узуи"].filter((v,i,a)=>h===3||v!=="узуи"),
     tw:H.tw, title:H.title, fname:ru.split(" ")[0], lname:ru.split(" ")[1], tname:H.title.replace("Столп ","")}; });
 const GUEST_SCORES=[{name:"Женя", score:17}]; // гости выпусков; новый выпуск = ещё строка
 let stolpPre=false; // столпов грузим при входе в игру, а не при старте приложения
@@ -1394,8 +1465,10 @@ paintS();
 let S=null; // {pos, pts, log, kinds, t0, timer, locked}
 const SEC=30;
 function sView(v){ ["sIntro","sPlay","sEnd"].forEach(id=>$(id).style.display=id===v?"block":"none"); window.scrollTo(0,0); }
-function openStolp(){
-  if(!stolpPre){ stolpPre=true; STOLPS.forEach(x=>{ const i=new Image(); i.src=x.img; }); }
+function openStolp(lv){ // lv — сложность, уже выбранная в «Угадай»; по прямой ссылке выбор остаётся тут
+  if(lv){ sLevel=lv; paintS(); }
+  $("sLevel").style.display=lv?"none":"";
+  if(!stolpPre){ stolpPre=true; (function next(k){ if(k>=STOLPS.length) return; const i=new Image(); i.onload=i.onerror=()=>next(k+1); i.src=STOLPS[k].img; })(0); } // по очереди: первый нужен раньше всех
   if(R && $("gRun").style.display!=="none") $("gMenu").click();
   document.body.classList.add("stolpmode");
   try{ document.fonts.load('40px roadrage','угадай СТОЛПА'); }catch(e){} // кисть для табло — заранее
@@ -1410,31 +1483,42 @@ function closeStolp(){
   $("gPick").style.display="block";
 }
 $("sOut").onclick=closeStolp; $("sBack").onclick=closeStolp;
-$("sStart").onclick=()=>{ S={pos:0,pts:0,log:[]}; $("sPts").textContent=0; sView("sPlay"); sShow(); };
+$("sStart").onclick=()=>{ S={pos:0,pts:0,log:[]}; $("sPts").textContent=0; sView("sPlay"); fitPlay("sPlay",sLevel==="hard"); sShow(); };
 $("sAgain").onclick=()=>$("sStart").click();
-$("sMenu").onclick=()=>{ if(S){ clearInterval(S.timer); S=null; } sView("sIntro"); };
+$("sMenu").onclick=()=>{ kbClose(); if(S){ clearInterval(S.timer); S=null; } sView("sIntro"); };
 function sShow(){
   const x=STOLPS[S.pos], st=$("sStage"), fig=st.querySelector(".fig");
   st.className=""; // сброс без анимации: старый арт не «доезжает» в новом вопросе
-  fig.classList.add("wait"); fig.onload=()=>fig.classList.remove("wait"); fig.src=x.img;
-  if(fig.complete && fig.naturalWidth && fig.src.endsWith(x.img)) fig.classList.remove("wait");
+  fig.classList.add("wait"); S.locked=true; clearInterval(S.timer); $("sBar").style.width="100%";
+  // время идёт, только когда картинка на экране; не загрузилась — пробуем ещё
+  const run=S, pos=S.pos, here=()=>S===run&&S.pos===pos; let n=0;
+  fig.onload=()=>{ if(!here()) return; fig.onload=fig.onerror=null; fig.classList.remove("wait");
+    S.locked=false; S.t0=performance.now(); clearInterval(S.timer); S.timer=setInterval(sTick,100); sTick(); };
+  fig.onerror=()=>setTimeout(()=>{ if(here()) fig.src=n%2?x.img+"?"+n:x.img.replace(".webp",".png")+"?"+n; },n++?1500:0);
+  fig.src=x.img;
   st.querySelector(".plate").innerHTML=`${x.ru}<small>${x.title}</small>`;
   $("sNum").textContent=`${S.pos+1} / ${STOLPS.length}`;
   // что выбирать, что вписывать
   const kinds = FIELDS.map(()=>sLevel==="easy"?"pick":"type");
   S.kinds=kinds; S.sel={};
-  $("sFields").innerHTML=FIELDS.map(([key,lab],i)=>`<div class="f" data-k="${key}"><label>${lab}<span class="res"></span></label>${
-    kinds[i]==="type" ? `<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i===FIELDS.length-1?"done":"next"}" placeholder="${["например, Танджиро Камадо","например, воды"][i]}">`
+  // поля на сложном не пересоздаём: если убрать поле с фокусом, клавиатура закроется
+  const old=[...$("sFields").querySelectorAll("input")];
+  if(sLevel==="hard" && old.length===FIELDS.length){ old.forEach(i=>{ i.value=""; i.className=""; }); $("sFields").querySelectorAll(".res").forEach(e=>{ e.textContent=""; e.className="res"; }); }
+  else { $("sFields").innerHTML=FIELDS.map(([key,lab],i)=>`<div class="f" data-k="${key}"><label>${lab}<span class="res"></span></label>${
+    kinds[i]==="type" ? `<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i===FIELDS.length-1?"done":"next"}" placeholder="${["Танджиро Камадо","воды"][i]}">`
     : `<div class="chips">${shuffle([x[FIELDS[i][2]],...shuffle(STOLPS.filter(o=>o!==x).map(o=>o[FIELDS[i][2]])).slice(0,3)])
         .map(v=>`<button data-v="${v}">${v}</button>`).join("")}</div>`}</div>`).join("");
   $("sFields").querySelectorAll(".chips").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{
     if(S.locked) return; c.querySelectorAll("button").forEach(o=>o.classList.toggle("sel",o===b));
     S.sel[c.closest(".f").dataset.k]=b.dataset.v; }));
   const ins=[...$("sFields").querySelectorAll("input")];
-  ins.forEach((inp,k)=>inp.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; e.preventDefault();
-    ins[k+1] ? ins[k+1].focus() : sAnswer(); }));
+  ins.forEach((inp,k)=>{ inp.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; e.preventDefault(); if(e.repeat||!S) return;
+    if(S.done){ if(performance.now()-S.done>500) $("sNext").click(); return; }
+    ins[k+1] ? ins[k+1].focus({preventScroll:true}) : sAnswer(); });
+    inp.addEventListener("beforeinput",e=>{ if(S&&S.done) e.preventDefault(); }); }); }
+  S.done=0;
   $("sAsk").style.display="flex"; $("sNextRow").style.display="none";
-  S.locked=false; S.t0=performance.now(); clearInterval(S.timer); S.timer=setInterval(sTick,100); sTick();
+  if(sLevel==="hard") $("sFields").querySelector("input").focus({preventScroll:true});
 }
 function sTick(){
   const left=Math.max(0,SEC-(performance.now()-S.t0)/1000);
@@ -1442,7 +1526,7 @@ function sTick(){
   if(left<=0) sAnswer();
 }
 function sAnswer(skip){
-  if(!S||S.locked) return; S.locked=true; clearInterval(S.timer);
+  if(!S||S.locked) return; S.locked=true; S.done=performance.now(); clearInterval(S.timer);
   const x=STOLPS[S.pos], f=$("sFields");
   // вписанное: имя и фамилия в любом порядке, опечатки прощаются; выбранное — точное совпадение
   const typed=key=>{ const i=f.querySelector(`[data-k="${key}"] input`); return i ? norm(i.value).split(" ").filter(t=>t&&!["столп","столпа"].includes(t)) : []; };
@@ -1452,9 +1536,10 @@ function sAnswer(skip){
     first: pickFull ? S.sel.full===x.ru : near(nameT,x.first),
     last:  pickFull ? S.sel.full===x.ru : near(nameT,x.last),
     title: pickTitle ? S.sel.title===x.tname : near(titleT,x.tw) };
+  const short=sLevel==="hard"; // поля рядом, места мало: верный ответ и так написан на картинке
   const mark=(key,ok,pts,right)=>{ const box=f.querySelector(`[data-k="${key}"]`), res=box.querySelector(".res");
-    res.textContent = ok===true ? `✓ +${pts}` : ok===false ? `✗ ${right}` : `½ +${pts} · ${right}`; res.className="res "+(ok===false?"n":"y");
-    const inp=box.querySelector("input"); if(inp){ inp.classList.add(ok===false?"n":"y"); inp.disabled=true; }
+    res.textContent = short ? (ok===true?`✓ +${pts}`:ok===false?"✗":`½ +${pts}`) : ok===true ? `✓ +${pts}` : ok===false ? `✗ ${right}` : `½ +${pts} · ${right}`; res.className="res "+(ok===false?"n":"y");
+    const inp=box.querySelector("input"); if(inp){ inp.classList.add(ok===false?"n":"y"); }
     box.querySelectorAll(".chips button").forEach(b=>{ if(b.dataset.v===right) b.classList.add("y"); else if(b.classList.contains("sel")) b.classList.add("n"); }); };
   const np=(got.first?1:0)+(got.last?1:0);
   mark("full", np===2?true:np===0?false:"half", np, x.ru);
@@ -1464,12 +1549,12 @@ function sAnswer(skip){
   const st=$("sStage"); st.classList.add("done", pts?"right":"wrong");
   st.querySelector(".badge .pt").textContent=`+${pts} ${pw(pts)}`;
   haptic(pts?"success":"error");
-  document.activeElement && document.activeElement.blur && document.activeElement.blur();
   $("sAsk").style.display="none"; $("sNextRow").style.display="flex";
 }
 $("sGo").onclick=()=>sAnswer(); $("sSkip").onclick=()=>sAnswer(true);
 $("sNext").onclick=()=>{ if(!S) return; S.pos++; S.pos>=STOLPS.length ? sEnd() : sShow(); };
 function sEnd(){
+  kbClose();
   const me=S.pts;
   let best=0; try{ best=Math.max(+localStorage.getItem("stolpBest")||0, me); localStorage.setItem("stolpBest",best); }catch(e){}
   const rows=[...GUEST_SCORES.map(g=>({...g})), {name:"Ты", score:me, me:true}].sort((a,b)=>b.score-a.score || (a.me?-1:1));
@@ -1511,7 +1596,7 @@ async function startQuiz(id){
   qs.forEach(q=>{ if(q.img){ const i=new Image(); i.src="img/quiz/"+q.img; } }); // картинки заранее: они на обороте карточки
   if(Q) clearInterval(Q.timer);
   Q={t, qs, i:0, pts:0, log:[], hard:qLevel==="hard"};
-  qView("qRun"); qShow();
+  qView("qRun"); fitPlay("qRun",Q.hard); qShow();
 }
 function qShow(){
   const q=Q.qs[Q.i];
@@ -1521,7 +1606,7 @@ function qShow(){
   $("qImg").removeAttribute("src"); if(q.img) $("qImg").src="img/quiz/"+q.img;
   $("qNextRow").style.display="none";
   $("qOpts").style.display=Q.hard?"none":"grid"; $("qType").style.display=Q.hard?"block":"none";
-  if(Q.hard){ $("qInp").value=""; $("qInp").className=""; $("qInp").disabled=false; $("qInp").focus(); }
+  if(Q.hard){ $("qInp").value=""; $("qInp").className=""; document.querySelector("#qType .row").style.display="flex"; $("qInp").focus({preventScroll:true}); }
   else {
     $("qOpts").innerHTML=[q.a,...q.w].sort(()=>Math.random()-.5).map(o=>`<button>${o}</button>`).join("");
     $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>qAnswer(b.textContent===q.a, b));
@@ -1556,28 +1641,31 @@ function qAnswer(ok, btn, timeout){
   const q=Q.qs[Q.i];
   if(!Q.hard) $("qOpts").querySelectorAll("button").forEach(x=>{ x.disabled=true;
     if(x.textContent===q.a) x.classList.add("y"); else if(x===btn) x.classList.add("n"); else x.classList.add("dim"); });
-  else { $("qInp").disabled=true; $("qInp").blur(); }
+  else Q.doneAt=performance.now();
   if(ok) Q.pts++;
   Q.log.push({a:q.a, ok});
   $("qPts").textContent=Q.pts;
   $("qCard").classList.add("done", ok?"right":"wrong");
   haptic(ok?"success":"error"); qSound(ok);
   $("qNext").textContent = Q.i+1<Q.qs.length ? "Дальше →" : "Итог";
-  if(Q.hard) $("qType").style.display="none";
+  if(Q.hard) document.querySelector("#qType .row").style.display="none"; // поле остаётся: клавиатура не закрывается, карточка не прыгает
   $("qNextRow").style.display="flex";
 }
 $("qGo").onclick=()=>{ if($("qInp").value.trim()) qAnswer(qMatch($("qInp").value,Q.qs[Q.i])); };
-$("qInp").onkeydown=e=>{ if(e.key==="Enter") $("qGo").click(); };
+$("qInp").onkeydown=e=>{ if(e.key!=="Enter"||e.repeat||!Q) return; e.preventDefault();
+  if(Q.answered===Q.i){ if(performance.now()-Q.doneAt>700) $("qNext").click(); } else $("qGo").click(); };
+$("qInp").addEventListener("beforeinput",e=>{ if(Q&&Q.answered===Q.i) e.preventDefault(); });
 $("qSkip").onclick=()=>qAnswer(false);
 $("qNext").onclick=()=>{ Q.i++; Q.i<Q.qs.length ? qShow() : qFinish(); };
 function qFinish(){
+  kbClose();
   const n=Q.qs.length, p=Q.pts;
   $("qRes").textContent=`${p} из ${n}`;
   $("qAns").innerHTML=Q.log.map((l,i)=>`<div><span>${i+1}. ${l.a}</span><span class="${l.ok?"y":"n"}">${l.ok?"✓":"✗"}</span></div>`).join("");
   qView("qEnd"); window.scrollTo({top:0,behavior:"smooth"});
   if(p===n) celebrate();
 }
-$("qMenu").onclick=$("qBack").onclick=()=>{ if(Q) clearInterval(Q.timer); Q=null; qView("qPick"); };
+$("qMenu").onclick=$("qBack").onclick=()=>{ kbClose(); if(Q) clearInterval(Q.timer); Q=null; qView("qPick"); };
 $("qAgain").onclick=()=>startQuiz(Q.t.id);
 $("qShare").onclick=()=>shareText(`Квиз «${Q.t.name}»: ${Q.pts} из ${Q.qs.length}. А ты сколько наберёшь?`, "quiz_"+Q.t.id);
 function openQuiz(id){
