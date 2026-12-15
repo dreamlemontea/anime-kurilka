@@ -451,20 +451,15 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 #kTitList button.on{color:#fff;background:var(--accent);padding-left:10px;padding-right:10px}
 .vtop .r .c{font:400 24px/1 var(--brush)}
 .vtop .r .n,.vtop .r:nth-child(-n+3) .n{font:400 24px/1 var(--brush);color:#fff}
-/* общий топ: первые три крупно */
-#vList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1fr);gap:6px;align-items:end}
-#vList>*{grid-column:1/-1}
-#vList .r:nth-child(-n+3){grid-row:1;flex-direction:column;gap:0;padding:0 0 10px;position:relative;text-align:center}
-#vList .r:nth-child(1){grid-column:2;background:var(--accent)}
-#vList .r:nth-child(2){grid-column:1}#vList .r:nth-child(3){grid-column:3}
-#vList .r:nth-child(-n+3) :is(img,.vnoimg){width:100%;height:auto;aspect-ratio:3/4;object-position:top}
-#vList .r:nth-child(1):nth-child(-n+3) :is(img,.vnoimg){width:calc(100% - 10px);margin-top:5px}
-#vList .r:nth-child(1){box-shadow:var(--frame)}
-#vList .r:nth-child(-n+3) .n{position:absolute;left:0;top:0;width:auto;min-width:32px;padding:6px 9px;background:#000;font-size:24px;z-index:1}
-#vList .r:nth-child(1) .n{left:5px;top:5px;font-size:34px;background:var(--accent)}
-#vList .r:nth-child(-n+3) .t{width:100%;padding:8px 8px 4px}
-#vList .r:nth-child(-n+3) .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vList .r:nth-child(1) .t small{color:#fff}
+/* общий топ: все места одним списком, первые три отличаются цветом (золото, серебро, бронза) */
+#vList .r{padding:0 12px 0 0;align-items:stretch}
+#vList .r>*{align-self:center}
+#vList .r .n{align-self:stretch;width:44px;flex:none;display:flex;align-items:center;justify-content:center;margin-right:-10px}
+#vList .r :is(img,.vnoimg){flex:none;width:50px;height:64px;object-position:top}
+#vList .r:nth-child(1){--m:#ffc31f}#vList .r:nth-child(2){--m:#c8d0da}#vList .r:nth-child(3){--m:#d9853b}
+#vList .r:nth-child(-n+3){background:linear-gradient(90deg,color-mix(in srgb,var(--m) 34%,#161616),#161616 85%)}
+#vList .r:nth-child(-n+3) .n{background:var(--m);color:#000;font-size:30px}
+#vList .r:nth-child(-n+3) .c{color:var(--m)}
 .screen:not(#stolp) #qNext.btn{background:#fff;color:#000;box-shadow:none} /* не красная: рядом красный = неверный ответ */
 /* ===== СЛОЖНЫЙ УРОВЕНЬ: экран сразу собран под открытую клавиатуру (--ph = высота над ней, считает fitPlay), при печати ничего не двигается ===== */
 .fit{position:relative;height:calc(var(--ph,100vh) - 20px);min-height:280px;flex-direction:column}
