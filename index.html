@@ -248,18 +248,14 @@ html:has(body.stolpmode){background:#0b0b0d}
 #sFields input.y{border-color:var(--green)}#sFields input.n{border-color:#ff5c5c}
 #sTimer{height:6px;border-radius:3px;background:#1f1f25;overflow:hidden;margin-bottom:8px}
 #sTimer div{height:100%;width:100%;background:var(--red);transition:width .1s linear}
-/* табло, как в конце выпуска */
+/* финал: свой счёт */
 #sEnd .ttl{font-family:roadrage,sans-serif;text-align:center;line-height:.95;margin:6px 0 2px}
 #sEnd .ttl .a{font-size:44px;color:#fff;display:block}
 #sEnd .ttl .b{font-size:54px;color:var(--red);display:block;text-shadow:0 0 1px #fff}
 #sEnd .katana{display:block;width:72%;margin:-6px auto 10px}
-.board{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.board .r{display:flex;align-items:center;gap:10px;padding:9px 16px;background:#fff;color:#111;border:3px solid #000;
-  transform:skewX(-10deg);font-weight:900}
-.board .r > *{transform:skewX(10deg)}
-.board .r.lead{background:url(img/stolp/brush-lead.png) center/100% 100% no-repeat;border-color:transparent;color:#fff}
-.board .r .n{width:18px}.board .r .nm{flex:1}
-.board .r .sc{font-size:20px}.board .r .sc small{font-size:12px;opacity:.7}
+#sBoard{width:min(100%,300px);margin:0 auto 14px;padding:12px 16px;text-align:center;font-weight:900;font-size:44px;line-height:1.1;color:#fff;
+  background:url(img/stolp/brush-lead.png) center/100% 100% no-repeat}
+#sBoard small{font-size:20px;opacity:.8}
 #sEnd .answers div span.y{color:var(--green)}
 /* ГОЛОСОВАНИЕ */
 #vote .seg{margin-bottom:10px}
@@ -652,7 +648,7 @@ body:has(.screen.on>.fit[style*="block"]) .tabs{display:none} /* иначе ме
   <div id="sEnd" style="display:none">
     <div class="ttl"><span class="a">угадай</span><span class="b">СТОЛПА</span></div>
     <img class="katana" src="img/stolp/katana.png" alt="">
-    <div class="board" id="sBoard"></div>
+    <div id="sBoard"></div>
     <div class="row"><button class="btn" id="sAgain">Ещё раз</button><button class="btn ghost" id="sShare">Поделиться</button></div>
     <div class="row"><button class="btn ghost" id="sBack">К играм</button></div>
     <div class="answers" id="sAns" style="margin-top:14px"></div>
@@ -1454,7 +1450,6 @@ const STOLP_ORDER=[
 const STOLPS=STOLP_ORDER.map(([id,ru,h])=>{ const H=HASHIRA[h];
   return {id, ru, img:`img/stolp/${id}.webp`, first:H.first, last:[...H.last,"узуи"].filter((v,i,a)=>h===3||v!=="узуи"),
     tw:H.tw, title:H.title, fname:ru.split(" ")[0], lname:ru.split(" ")[1], tname:H.title.replace("Столп ","")}; });
-const GUEST_SCORES=[{name:"Женя", score:17}]; // гости выпусков; новый выпуск = ещё строка
 let stolpPre=false; // столпов грузим при входе в игру, а не при старте приложения
 const FIELDS=[["full","Имя и фамилия","ru"],["title","Столп чего?","tname"]]; // имя и фамилия в одной графе: у них легко перепутать, где что
 const pw=n=>n===1?"балл":n>=2&&n<=4?"балла":"баллов";
@@ -1556,13 +1551,10 @@ $("sNext").onclick=()=>{ if(!S) return; S.pos++; S.pos>=STOLPS.length ? sEnd() :
 function sEnd(){
   kbClose();
   const me=S.pts;
-  let best=0; try{ best=Math.max(+localStorage.getItem("stolpBest")||0, me); localStorage.setItem("stolpBest",best); }catch(e){}
-  const rows=[...GUEST_SCORES.map(g=>({...g})), {name:"Ты", score:me, me:true}].sort((a,b)=>b.score-a.score || (a.me?-1:1));
-  $("sBoard").innerHTML=rows.map((r,i)=>`<div class="r${i===0?" lead":""}${r.me?" me":""}"><span class="n">${i+1}</span><span class="nm">${r.name}</span><span class="sc">${r.score}<small>/27</small></span></div>`).join("");
-  $("sAns").innerHTML=S.log.map(l=>`<div><span>${l.ru}</span><span class="${l.pts?"y":"n"}">${l.pts?"+"+l.pts:"✗"}</span></div>`).join("")
-    + (best>me ? `<div><span>Твой рекорд</span><span>${best}/27</span></div>` : "");
+  $("sBoard").innerHTML=`${me} <small>из 27</small>`; // только свой счёт: ни гостей, ни рекорда (Руслан, 15.12.2026)
+  $("sAns").innerHTML=S.log.map(l=>`<div><span>${l.ru}</span><span class="${l.pts?"y":"n"}">${l.pts?"+"+l.pts:"✗"}</span></div>`).join("");
   sView("sEnd");
-  if(me>=Math.max(...GUEST_SCORES.map(g=>g.score))) celebrate();
+  if(me===27) celebrate();
 }
 $("sShare").onclick=()=>shareText(`Угадай столпа: ${S?S.pts:0} из 27. Сможешь больше?`, "stolp");
 
