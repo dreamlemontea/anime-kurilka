@@ -97,6 +97,26 @@ input[type=text]:focus{border-color:var(--accent)}
 .fighter.fade .box img{-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 14%);mask-image:linear-gradient(to top,transparent 0%,#000 14%)}
 .fighter .cap{position:relative;z-index:1;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;padding:0 6px;background:#000c;text-align:center}
 .fighter .cap b{display:block;font-size:16px;line-height:1.15}
+.fighter .cap small{display:none}
+/* Песочница: портреты с MAL/AniList заполняют карточку целиком, под именем аниме */
+.sand .box{inset:0;width:100%;height:100%;transform:none}
+.sand .box img{width:100%;height:100%;object-fit:cover;object-position:top;transform:none}
+.fighter.sand .cap{height:64px;flex-basis:64px;flex-direction:column}
+.fighter.sand .cap b{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fighter.sand .cap small{display:block;width:100%;font-size:12px;color:#ffffffa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.final .champ.sand{overflow:hidden}
+.final .champ.sand img{object-fit:cover;object-position:top;transform:none}
+/* выбор аниме для песочницы: список прокручивается, кнопка «Играть» всегда внизу */
+#kTitles .in{height:80vh;display:flex;flex-direction:column;overflow:hidden}
+#kTitList{flex:1;overflow:auto;overscroll-behavior:contain;margin-bottom:10px}
+#kTitList button.on{color:var(--accent)}
+#kTitList button.on small{color:inherit}
+#kTitList button.on small::before{content:"✓ "}
+#kTitGo{flex:none}
+#kTitGo:disabled{opacity:.4}
+.crowd.who{align-items:flex-end;font-size:84px;line-height:1;font-weight:900;color:#9e9ea8}
+.crowd.who span{flex-basis:40px;height:auto;display:flex;justify-content:center;z-index:2}
+.crowd.who span:nth-child(even){font-size:70px;color:#5c5c66;z-index:1}
 .fighter .crown{position:absolute;top:8px;left:8px;font-size:12px;font-weight:700;background:#000a;border-radius:8px;padding:3px 8px;z-index:1}
 .fighter:active{transform:scale(.97)}
 .fighter.win{outline:3px solid var(--ok);box-shadow:0 0 24px var(--ok)}
@@ -257,19 +277,19 @@ html:has(body.stolpmode){background:#0b0b0d}
 #vMineBtn{white-space:nowrap}
 #vSugRow{text-align:right;margin:2px 0 8px}
 #vTitles .in{height:80vh}
-#vTitQ{width:100%;margin-bottom:8px;padding:11px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font:inherit}
-#vTitList button{background:none;color:var(--text);border:0;font-family:inherit;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--card2);font-size:15px}
-#vTitList small{color:var(--muted)}
+:is(#vTitQ,#kTitQ){width:100%;margin-bottom:8px;padding:11px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font:inherit}
+:is(#vTitList,#kTitList) button{background:none;color:var(--text);border:0;font-family:inherit;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--card2);font-size:15px}
+:is(#vTitList,#kTitList) small{color:var(--muted)}
 .vsim{display:none}
 .vsim p{margin:2px 0 6px;font-size:14px;color:var(--muted)}
 .vsim .r{color:var(--text);border:0;font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border-radius:12px;padding:6px 10px;margin-bottom:6px}
 .vsim .r img,.vsim .r .vnoimg{width:38px;height:50px;object-fit:cover;border-radius:8px;flex:none;font-size:18px}
 .vsim .r small{display:block;color:var(--muted)}
 #vUp{display:none;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 14px #0008}
-#vSheet,#vTitles{display:none;position:fixed;inset:0;z-index:20;background:#000a}
-#vSheet .in,#vTitles .in{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
-#vSheet .hd,#vTitles .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
-#vSheetX,#vTitlesX,#vMineList .del{background:var(--card2);border-radius:50%;width:34px;height:34px;flex:none}
+#vSheet,#vTitles,#kTitles{display:none;position:fixed;inset:0;z-index:20;background:#000a}
+#vSheet .in,#vTitles .in,#kTitles .in{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#vSheet .hd,#vTitles .hd,#kTitles .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+#vSheetX,#vTitlesX,#kTitlesX,#vMineList .del{background:var(--card2);border-radius:50%;width:34px;height:34px;flex:none}
 #vSugBtn{background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0}
 #vSug{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:none}
 #vSug input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit;margin-bottom:8px}
@@ -320,13 +340,24 @@ html:has(body.stolpmode){background:#0b0b0d}
     <p class="sub">Кто сильнее? Выбираешь из двух. Победитель остаётся, против него выходит следующий. Все в своём прайме.</p>
     <div class="sets" id="sets"></div>
   </div>
+  <div id="kSand" style="display:none">
+    <button class="back" id="kSandX">← Меню</button>
+    <h1 style="margin-bottom:14px">Песочница</h1>
+    <div class="sets">
+      <button class="setcard" data-m="all"><div class="ico">🎲</div><div><b>Рандом</b><small>Все 3000</small></div></button>
+      <button class="setcard" data-m="top"><div class="ico">🔥</div><div><b>Известные</b><small>Топ-200</small></div></button>
+      <button class="setcard" data-m="titles"><div class="ico">📺</div><div><b>По аниме</b><small>Выбери тайтлы</small></div></button>
+    </div>
+    <p class="note" id="sandNote"></p>
+  </div>
+  <div id="kTitles"><div class="in"><div class="hd"><b>Аниме</b><button id="kTitlesX" aria-label="Закрыть">✕</button></div><input id="kTitQ" type="search" placeholder="Найти аниме" autocomplete="off"><div id="kTitList"></div><button class="btn" id="kTitGo">Играть</button></div></div>
   <div id="kPlay" style="display:none">
     <div class="topline"><button class="back" id="kMenu">← Меню</button>
       <div class="music"><button id="mToggle" aria-label="Музыка">🔊</button><input type="range" id="mVol" min="0" max="100" aria-label="Громкость музыки"></div></div>
     <div class="prog"><span id="kSet"></span><span>Бой <b id="kRound"></b></span></div>
     <div class="vs">
-      <button class="fighter" id="fA"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b></div></button>
-      <button class="fighter" id="fB"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b></div></button>
+      <button class="fighter" id="fA"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
+      <button class="fighter" id="fB"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
       <div class="vsword">VS</div>
     </div>
     <p class="note">Жми на того, кто победит</p>
@@ -335,6 +366,7 @@ html:has(body.stolpmode){background:#0b0b0d}
     <div class="winner">WINNER!!</div>
     <div class="champ" id="kChamp"><img alt=""></div>
     <h2 id="kName"></h2>
+    <p id="kFrom"></p>
     <p id="kStat"></p>
     <div class="path" id="kPath"></div>
     <p id="kGuest"></p>
@@ -986,6 +1018,10 @@ $("gShare").onclick=()=>shareText(`«${R.cfg.name}»: угадал ${R.log.filte
 
 // ================= ЦАРЬ ГОРЫ =================
 const hue=s=>{ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return `hsl(${Math.abs(h)%360} 55% 42%)`; };
+// боец из готового пула лежит в CHARS, из песочницы — сам несёт данные из vote.json (f.v)
+const kChar=f=>f.v||CHARS[f.c];
+const kSrc=f=>f.v?(/^https:\/\//.test(f.v.img||"")?f.v.img:""):f.img==="-"?"":`img/${f.img}.png`;
+const SAND_N=16; // бойцов за игру в песочнице
 let K=null; // {set, champ, next, streak, beaten:[], busy}
 
 // рост в толпе относительно взрослого (1): подростки и мелкие ниже, громилы выше
@@ -997,19 +1033,24 @@ function crowdFig(f,i){
   const c=CHARS[f.c], h=(CROWD_H[f.c]||1)*(i%2?.9:1)*0.9; // задний ряд чуть меньше — даль
   return `<span><img src="img/th/${f.img.slice(3)}.png" onerror="this.onerror=null;this.src='img/${f.img}.png'" alt="" style="height:${(100*h/(1-(c.top||0))).toFixed(1)}%"></span>`;
 }
-$("sets").innerHTML = SETS.map((s,k)=>`
+$("sets").innerHTML = `
+  <button class="setcard pool" data-k="sand">
+    <div class="crowd who">${"<span>?</span>".repeat(7)}</div>
+    <div><b>Песочница</b><small>${SAND_N} бойцов</small></div>
+  </button>` + SETS.map((s,k)=>`
   <button class="setcard pool" data-k="${k}">
     <div class="crowd">${shuffle(s.list.filter(f=>f.img!=="-")).slice(0,10).map(crowdFig).join("")}</div>
     <div><b>${s.name}</b><small>${s.list.length} бойцов</small></div>
   </button>`).join("");
-document.querySelectorAll("#sets .setcard").forEach(b=>b.onclick=()=>startKing(+b.dataset.k));
+document.querySelectorAll("#sets .setcard").forEach(b=>b.onclick=()=>b.dataset.k==="sand"?openSand():startKing(+b.dataset.k));
 function fill(el, f){
-  const c=CHARS[f.c]; el.style.setProperty("--c",hue(f.c));
-  setArt(el,f); el.querySelector(".cap b").textContent=c.ru;
+  const c=kChar(f); el.style.setProperty("--c",hue(f.c));
+  setArt(el,f); el.querySelector(".cap b").textContent=c.ru; el.querySelector(".cap small").textContent=f.v?c.t:"";
 }
 // без арта: прячем картинку, показываем большую букву
 function setArt(el,f){
-  const img=el.querySelector("img"), none=f.img==="-", c=CHARS[f.c];
+  const img=el.querySelector("img"), src=kSrc(f), none=!src, c=kChar(f);
+  el.classList.toggle("sand",!!f.v);
   // слева должен смотреть вправо, справа — влево
   const side = el.id==="kChamp" ? (K&&K.side==="A"?"fA":"fB") : el.id;
   const flip = side==="fA" ? (c.looks==="left"?-1:1) : side==="fB" ? (c.looks==="right"?-1:1) : 1;
@@ -1018,17 +1059,75 @@ function setArt(el,f){
   el.classList.toggle("fade",!!c.fade);
   img.style.display=none?"none":"";
   // пока новый арт не загрузился, старый не показываем (иначе браузер держит прежнюю картинку)
-  if(!none){ const src=`img/${f.img}.png`;
+  img.onerror=null;
+  if(!none){
     if(img.getAttribute("src")!==src){
       img.style.visibility="hidden";
       img.onload=()=>{ if(img.getAttribute("src")===src) img.style.visibility=""; };
+      // битая ссылка → буква, как у бойца без арта
+      img.onerror=()=>{ if(img.getAttribute("src")===src){ img.removeAttribute("src"); img.style.display="none"; el.classList.add("noimg"); } };
       img.src=src; if(img.complete&&img.naturalWidth) img.onload();
     } else img.style.visibility="";
   }
-  el.classList.toggle("noimg",none); el.dataset.letter=CHARS[f.c].ru[0];
+  el.classList.toggle("noimg",none); el.dataset.letter=c.ru[0];
 }
-function startKing(k){
-  const s=SETS[k];
+// Песочница: рандом из всех, известные (верх списка = популярность на MAL) или из выбранных аниме
+const SAND_TOP=200, SAND_NAMES={all:"Рандом", top:"Известные", titles:"По аниме"};
+let sandMode="all", sandWait=false, sandTit=new Set();
+try{ sandTit=new Set(JSON.parse(localStorage.getItem("sandTitles")||"[]")); }catch(e){}
+function openSand(){
+  $("kPick").style.display=$("kEnd").style.display=$("kPlay").style.display="none"; $("kSand").style.display="block";
+  $("sandNote").textContent=""; window.scrollTo(0,0); vJson();
+}
+$("kSandX").onclick=()=>{ $("kSand").style.display="none"; $("kPick").style.display="block"; };
+document.querySelectorAll("#kSand .setcard").forEach(b=>b.onclick=()=>b.dataset.m==="titles"?openSandTitles():startSand(b.dataset.m));
+async function sandAll(){ // с одобренными заявками, если «Топ» уже загружен; null — нет связи или ушёл с экрана
+  if(sandWait) return null; sandWait=true;
+  if(!VCH||!VCH.length) $("sandNote").textContent="Загружаю…";
+  const all=VCH&&VCH.length?VCH:await vJson();
+  sandWait=false; $("sandNote").textContent=all.length?"":"Нет связи, попробуй ещё раз";
+  return all.length && $("king").classList.contains("on") && ($("kSand").style.display==="block"||$("kEnd").style.display==="block") ? all : null;
+}
+async function startSand(m){
+  const all=await sandAll(); if(!all) return;
+  let l;
+  if(m==="top") l=shuffle((await vJson()).slice(0,SAND_TOP)).slice(0,SAND_N);
+  else if(m==="titles"){ // по очереди из каждого аниме, чтобы большие тайтлы не вытеснили маленькие
+    const by=shuffle([...sandTit]).map(t=>shuffle(all.filter(c=>c.t===t)));
+    l=[]; for(let i=0;l.length<SAND_N&&by.some(a=>a.length>i);i++) by.forEach(a=>{ if(a[i]&&l.length<SAND_N) l.push(a[i]); });
+    l=shuffle(l);
+  } else l=shuffle(all).slice(0,SAND_N);
+  if(l.length<2) return;
+  sandMode=m; $("kSand").style.display="none";
+  runKing("sand",{name:SAND_NAMES[m], list:l.map(v=>({c:"v"+v.id, v}))});
+}
+let kTitN={}, kTitFirst=new Set(); // сколько персонажей в аниме; выбранные раньше — сверху
+async function openSandTitles(){
+  const all=await sandAll(); if(!all) return;
+  kTitN={}; all.forEach(c=>{ if(c.t) kTitN[c.t]=(kTitN[c.t]||0)+1; });
+  sandTit=new Set([...sandTit].filter(t=>kTitN[t])); kTitFirst=new Set(sandTit);
+  $("kTitQ").value=""; showSandTitles(); $("kTitles").style.display="block"; $("kTitList").scrollTop=0;
+}
+function showSandTitles(){
+  const l=vFindTitles($("kTitQ").value,kTitN).sort((a,b)=>kTitFirst.has(b)-kTitFirst.has(a));
+  $("kTitList").innerHTML=l.map(t=>`<button class="${sandTit.has(t)?"on":""}" data-t="${vEsc(t)}">${vEsc(t)}<small>${kTitN[t]}</small></button>`).join("");
+  sandGo();
+}
+function sandGo(){
+  const n=[...sandTit].reduce((s,t)=>s+(kTitN[t]||0),0);
+  $("kTitGo").disabled=n<2; $("kTitGo").textContent=sandTit.size?`Играть (аниме: ${sandTit.size})`:"Играть";
+}
+$("kTitQ").oninput=()=>{ showSandTitles(); $("kTitList").scrollTop=0; };
+$("kTitList").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return; const t=b.dataset.t;
+  sandTit.has(t)?sandTit.delete(t):sandTit.add(t); b.classList.toggle("on",sandTit.has(t)); sandGo();
+  try{ localStorage.setItem("sandTitles",JSON.stringify([...sandTit])); }catch(e){}
+};
+$("kTitlesX").onclick=()=>{ $("kTitles").style.display="none"; };
+$("kTitles").onclick=e=>{ if(e.target===$("kTitles")) $("kTitlesX").click(); };
+$("kTitGo").onclick=()=>{ $("kTitQ").blur(); $("kTitles").style.display="none"; startSand("titles"); };
+function startKing(k){ k==="sand" ? startSand(sandMode) : runKing(k,SETS[k]); }
+function runKing(k,s){
   K={k, set:s, champ:s.list[0], side:"A", next:1, beaten:{}, busy:false};
   $("kPick").style.display="none"; $("kEnd").style.display="none"; $("kPlay").style.display="block";
   $("kSet").textContent=s.name; showRound();
@@ -1047,16 +1146,18 @@ function showRound(){
   ["fA","fB"].forEach(id=>$(id).classList.remove("win","lose","enterL","enterR"));
   void newEl.offsetWidth; newEl.classList.add(K.side==="A"?"enterR":"enterL");
   // заранее грузим следующих двух, чтобы к выезду арт уже был в кэше
-  [1,2].forEach(d=>{ const f=s.list[K.next+d]; if(f&&f.img!=="-"){ const im=new Image(); im.src=`img/${f.img}.png`; } });
+  [1,2].forEach(d=>{ const f=s.list[K.next+d]; if(f&&kSrc(f)){ const im=new Image(); im.src=kSrc(f); } });
 }
 function pick(side){
   if(!K||K.busy) return; K.busy=true;
   const ch=K.set.list[K.next], champWins = side===K.side;
   const win = champWins ? K.champ : ch, lose = champWins ? ch : K.champ;
-  (K.beaten[win.c] ||= []).push(lose.c);
+  (K.beaten[win.c] ||= []).push(lose);
   $(side==="A"?"fA":"fB").classList.add("win"); $(side==="A"?"fB":"fA").classList.add("lose");
-  haptic("success");
+  haptic("success"); musicSync(); // песочница могла стартовать после загрузки, а не прямо из нажатия
+  const game=K;
   setTimeout(()=>{
+    if(K!==game) return; // вышел в меню, пока шла анимация
     K.champ=win; K.side=side; K.next++; K.busy=false;
     K.next>=K.set.list.length ? endKing() : showRound();
   },650);
@@ -1064,20 +1165,20 @@ function pick(side){
 $("fA").onclick=()=>pick("A"); $("fB").onclick=()=>pick("B");
 
 function endKing(){
-  const s=K.set, w=K.champ, c=CHARS[w.c], beat=K.beaten[w.c]||[];
+  const s=K.set, w=K.champ, c=kChar(w), beat=K.beaten[w.c]||[];
   $("kPlay").style.display="none"; $("kEnd").style.display="block";
   $("kChamp").style.setProperty("--c",hue(w.c)); setArt($("kChamp"),w);
-  $("kName").textContent=c.ru;
+  $("kName").textContent=c.ru; $("kFrom").textContent=w.v?c.t:"";
   $("kStat").textContent = beat.length ? `Твой царь горы. Уложил подряд: ${beat.length}` : "Твой царь горы";
-  $("kPath").innerHTML=beat.map(id=>`<span>${CHARS[id].ru}</span>`).join("");
+  $("kPath").innerHTML=beat.map(f=>`<span>${vEsc(kChar(f).ru)}</span>`).join("");
   $("kGuest").textContent = !s.winner ? "" : `В выпуске победил ${CHARS[s.winner].ru}` + (s.winner===w.c?". Совпало!":"");
   window.scrollTo({top:0,behavior:"smooth"});
   celebrate();
 }
 $("kAgain").onclick=()=>startKing(K.k);
-$("kOther").onclick=()=>{ $("kEnd").style.display="none"; $("kPick").style.display="block"; };
-$("kMenu").onclick=()=>{ K=null; $("kPlay").style.display="none"; $("kPick").style.display="block"; };
-$("kShare").onclick=()=>shareText(`Мой царь горы: ${CHARS[K.champ.c].ru}. А у тебя кто?`);
+$("kOther").onclick=()=>{ if(K&&K.k==="sand") return openSand(); $("kEnd").style.display="none"; $("kPick").style.display="block"; };
+$("kMenu").onclick=()=>{ const sand=K&&K.k==="sand"; K=null; if(sand) return openSand(); $("kPlay").style.display="none"; $("kPick").style.display="block"; };
+$("kShare").onclick=()=>shareText(`Мой царь горы: ${kChar(K.champ).ru}${K.champ.v?` (${K.champ.v.t})`:""}. А у тебя кто?`);
 
 // ================= МУЗЫКА В ЦАРЕ ГОРЫ =================
 // тихий фон во время боёв; вкл/выкл и громкость запоминаются
@@ -1429,10 +1530,13 @@ function vFilter(){
   if(q&&!VCH.some(c=>(!vTit||c.t===vTit)&&ok(c))){ const l=vSimilar(raw,"",30), s=new Set(l.filter(r=>r.sc>=l[0].sc-.05).map(r=>r.c.id)); ok=c=>s.has(c.id); } // ничего точного — похожие
   VCH.forEach(c=>{ const b=vCards.get(c.id).style; b.display=(!vTit||c.t===vTit)&&ok(c)?"":"none"; b.order=q?rank(c):""; });
 }
+function vFindTitles(raw,n){ // n: аниме → сколько персонажей; сначала большие
+  const q=vNorm(raw), k=vKey(raw).replace(/[^a-zа-я0-9]/g,"");
+  return Object.keys(n).filter(t=>!q||vNorm(t).includes(q)||(k&&vKey(t).replace(/[^a-zа-я0-9]/g,"").includes(k))).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,"ru"));
+}
 function vShowTitles(){
   const n={}; VCH.forEach(c=>{ if(c.t) n[c.t]=(n[c.t]||0)+1; });
-  const raw=$("vTitQ").value, q=vNorm(raw), k=vKey(raw).replace(/[^a-zа-я0-9]/g,"");
-  const l=Object.keys(n).filter(t=>!q||vNorm(t).includes(q)||(k&&vKey(t).replace(/[^a-zа-я0-9]/g,"").includes(k))).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,"ru"));
+  const q=vNorm($("vTitQ").value), l=vFindTitles($("vTitQ").value,n);
   $("vTitList").innerHTML=(q?"":`<button data-t="">Все аниме<small>${VCH.length}</small></button>`)+l.map(t=>`<button data-t="${vEsc(t)}">${vEsc(t)}<small>${n[t]}</small></button>`).join("");
 }
 $("vTitBtn").onclick=()=>{ if(!VCH) return; $("vSearch").blur(); $("vTitQ").value=""; vShowTitles(); $("vTitles").style.display="block"; $("vTitles").firstElementChild.scrollTop=0; };
@@ -1445,9 +1549,12 @@ $("vTitList").onclick=e=>{
   $("vSearch").value=""; $("vTitlesX").click(); vFilter();
 };
 $("vSort").onchange=async()=>{ if(!VCH) return; await vSortGrid(); vToStart(); };
+// список один на «Топ» и песочницу; не загрузился — следующий вызов пробует снова
+let vJsonP=null;
+const vJson=()=>vJsonP ||= fetch("vote.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>{ vJsonP=null; return []; });
 async function loadVote(){
   if(VCH) return;
-  try{ VCH=await (await fetch("vote.json",{cache:"no-cache"})).json(); }catch(e){ VCH=[]; }
+  VCH=await vJson();
   try{ const kk=c=>vKey(c.ru+c.t).replace(/[^a-zа-я0-9]/g,""), have=new Set(VCH.map(kk)); // одобренного дубля не показываем
     VCH=(await VoteAPI.extra()).filter(c=>!have.has(kk(c))).concat(VCH); }catch(e){}
   try{ vMine=(await VoteAPI.mine()).filter(id=>VCH.some(c=>c.id===id)); }catch(e){ console.warn(e); vMine=[]; }
@@ -1577,6 +1684,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(t.dataset.s==="king" && (same || $("kEnd").style.display==="block")){
     if($("kPlay").style.display==="block") $("kMenu").click();
     if($("kEnd").style.display==="block") $("kOther").click();
+    if($("kSand").style.display==="block") $("kSandX").click();
   }
   if(t.dataset.s==="guess" && same){
     if($("gEnd").style.display==="block") $("gBack").click();
@@ -1598,7 +1706,7 @@ if(tg){
   if(p.button_color) r.setProperty("--accent",p.button_color);
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
-  const backs=[["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
+  const backs=[["kTitles","kTitlesX"],["kSand","kSandX"],["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
   const open=()=>backs.find(([v])=>$(v).style.display==="block" && $(v).closest(".screen").classList.contains("on"));
   tg.BackButton.onClick(()=>{ const b=open(); if(b) $(b[1]).click(); });
   setInterval(()=>{ open() ? tg.BackButton.show() : tg.BackButton.hide(); },300);
