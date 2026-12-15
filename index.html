@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Аниме-викторины</title>
+<title>Аниме курилка</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#12121a; --card:#1d1d29; --card2:#262636; --text:#f2f2f7; --muted:#9a9ab0;
-  --accent:#ff4d6d; --ok:#2ecc71; --bad:#ff5c5c; --warn:#f5b041; --radius:14px;
+  --bg:#000; --card:#161616; --card2:#242424; --text:#fff; --muted:#a6a6a6;
+  --accent:#d60010; --ok:#14a44d; --bad:#ff4a4a; --warn:#fff; --radius:0px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -321,32 +321,181 @@ html:has(body.stolpmode){background:#0b0b0d}
 .vadm .pvbad{color:var(--bad);font-size:13px;margin-bottom:6px}
 .vadm .pv{display:block;width:90px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:6px;background:var(--card2)}
 .vempty{color:var(--muted);text-align:center;padding:30px 0}
+
+/* ===== ОФОРМЛЕНИЕ ПО ЛОГОТИПУ (15.12.2026): чёрный, красный #d60010, белый; острые углы, белая рамка внутри, хвостик облачка, кисть Kurilka.
+   Столпы (#stolp) не трогаем: у них свой стиль выпуска №35, старые цвета вписаны ниже. */
+@font-face{font-family:"Kurilka";src:url(fonts/kurilka.woff2) format("woff2");font-display:swap}
+#stolp{--bg:#12121a;--card:#1d1d29;--card2:#262636;--text:#f2f2f7;--muted:#9a9ab0;--accent:#ff4d6d;--bad:#ff5c5c;--ok:#2ecc71;--warn:#f5b041;--radius:14px;color:var(--text)}
+:root{--brush:"Kurilka",-apple-system,sans-serif;--line:#3a3a3a;--frame:inset 0 0 0 3px var(--accent),inset 0 0 0 5px #fff;
+  --tail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 48'%3E%3Cpath d='M6 5H45L2 48Z'/%3E%3Cpath d='M15 0H36V5H41L6 44 10 5H15Z' fill='%23d60010'/%3E%3Cpath d='M15 1 12 34 36 1' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+body:not(.stolpmode){padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.screen:not(#stolp) :is(button,input,select,.slot,.sugg,.result,.set,.champ,.stage,.qface,.timer,.vnoimg,.vc,.vtop .r,img,#vSug,#vNote,.vadm,.in){border-radius:0}
+h1{font:400 42px/1 var(--brush);text-align:center;margin:10px 0 16px}
+.sub{text-align:center;margin:-6px 0 16px}
+.brand{display:block;height:64px;margin:2px auto 12px}
+/* нижнее меню: выбранная вкладка — красная табличка */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:2px;background:#000;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:center}
+.tab,.tab.gear{flex:1 1 auto;max-width:120px;background:none;border-radius:0;padding:8px 6px 8px;font-size:10px;line-height:1.2;color:#b5b5b5;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+.tab svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
+.tab.on{background:var(--accent);color:#fff;box-shadow:var(--frame)}
+body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
+/* общее */
+.screen:not(#stolp) .btn{background:var(--accent);box-shadow:var(--frame);padding:15px 13px}
+.screen:not(#stolp) .btn.ghost{background:#000;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.screen:not(#stolp) .seg{gap:0;border:2px solid #fff;margin-bottom:14px}
+.screen:not(#stolp) .seg button{background:#000;border:0;padding:10px 6px;color:#fff}
+.screen:not(#stolp) .seg button.on{background:var(--accent)}
+.screen:not(#stolp) .seg button.on small{color:#fff}
+.screen:not(#stolp) .back{color:#fff;font-weight:600;padding:8px 12px 12px 0}
+.screen:not(#stolp) .topline .back{padding:8px 12px 8px 0}
+.screen:not(#stolp) input[type=text]{background:#000;border-color:#fff}
+.screen:not(#stolp) input[type=text]:focus{border-color:var(--accent)}
+.screen:not(#stolp) .music button{background:var(--card2);filter:grayscale(1)}
+.screen:not(#stolp) .prog b{font:400 20px/1 var(--brush);color:#fff}
+.screen:not(#stolp) .opts button{background:#000;box-shadow:inset 0 0 0 2px #fff;padding:16px 8px;min-height:54px}
+.screen:not(#stolp) .opts button.y{background:var(--ok);color:#fff;box-shadow:none}
+.screen:not(#stolp) .opts button.n{background:var(--accent);box-shadow:none}
+.screen:not(#stolp) .answers div{border-radius:0}
+.sugg{box-shadow:none;border:2px solid #fff;border-top:0;margin-top:0}
+.sugg div{border-color:var(--line)}.sugg div.hl{background:var(--accent)}
+.result{padding:22px 16px}
+.result .big{font:400 64px/1 var(--brush)}
+/* царь горы */
+.setcard.pool{display:block;position:relative;height:176px;padding:0;background:var(--card)}
+.crowd{height:128px;margin:0;padding:12px 0 0;overflow:hidden;-webkit-mask-image:none;mask-image:none}
+.crowd span{flex-basis:32px}
+.crowd img{filter:brightness(0) invert(1) drop-shadow(1.5px 0 0 #161616) drop-shadow(-1.5px 0 0 #161616)}
+.crowd span:nth-child(even) img{bottom:0;filter:brightness(0) invert(.42)}
+.crowd.who{padding:0;font:400 112px/1 var(--brush);align-items:center;color:#fff}
+.crowd.who span{height:auto;flex-basis:46px;display:flex;justify-content:center}
+.crowd.who span:nth-child(even){font-size:88px;color:var(--accent)}
+.setcard.pool>div:last-child,.cp{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;justify-content:center;gap:10px;background:#000;border:2px solid var(--card);border-top:0;z-index:3}
+.setcard.pool b,.setcard .cp b{font:400 27px/1 var(--brush)}
+#kSand .setcard{display:block;text-align:center;padding:24px 14px;background:var(--card)}
+#kSand .setcard b{font:400 34px/1.1 var(--brush)}
+.fighter,.final .champ{border-radius:0;background:radial-gradient(circle at 50% 38%,var(--c),#0d0d12 82%)}
+.fighter.noimg::before,.champ.noimg::before{font:400 170px/1 var(--brush);opacity:1;color:#fff}
+.fighter .cap{background:#000;height:46px;flex-basis:46px}
+.fighter .crown{border-radius:0;background:#000;top:0;left:0;padding:5px 9px}
+.fighter.win{outline:4px solid #fff;outline-offset:-4px;box-shadow:none}
+.vsword{font:400 32px/1 var(--brush);border-radius:0;width:58px;height:48px;box-shadow:0 0 0 3px #000,var(--frame)}
+.vsword::after{content:"";position:absolute;left:50%;bottom:-30px;width:34px;height:35px;margin-left:-17px;background:var(--tail)}
+.winner{font:400 64px/1 var(--brush);color:#fff;letter-spacing:.02em;text-shadow:none;transform:none;margin:8px 0 14px}
+.final .champ{box-shadow:inset 0 0 0 2px #fff;margin-bottom:18px}
+.final .champ.sand{overflow:visible}
+.final .champ img{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+.final h2{font:400 38px/1 var(--brush)}
+.path span{border-radius:0}
+/* угадай и квиз: плитки с картинкой */
+#gList,#qList{grid-template-columns:1fr 1fr}
+:is(#gList,#qList) .setcard{position:relative;display:block;height:200px;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 34%,var(--tc,#4a4a52),#0d0d12 88%)}
+#gList .wide,#qList .setcard{grid-column:1/-1}
+.tpic{position:absolute;inset:0 0 48px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.tpic img{display:block;max-width:none;flex:none}
+.tpic.one img{height:200%;align-self:flex-start;margin-top:10px}
+.tpic.sil img{filter:brightness(0) invert(1) sepia(.12) opacity(.88)}
+.tpic.many img{height:92%;margin:0 -14px;filter:brightness(0) invert(1);position:relative;z-index:1}
+.tpic.many img:nth-child(even){filter:brightness(0) invert(.5);height:82%;z-index:0}
+.tpic.q img{height:92%;align-self:center}
+.cp{border:0}
+.setcard .cp b{font-size:24px;white-space:nowrap}
+.stage{background:radial-gradient(circle at 50% 42%,#4a4a52,#111114 78%)}
+.screen:not(#stolp) .qface{background:radial-gradient(circle at 50% 42%,#3a3a42,#111114 85%);box-shadow:inset 0 0 0 2px #fff}
+.stage{box-shadow:inset 0 0 0 2px #fff}
+.stage img{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.stage.sil img{filter:brightness(0) invert(1) sepia(.12) opacity(.88)}
+.stage.wait::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:4px solid #fff;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.stage.done img{filter:none}
+.stage .reveal,.qback .qa{background:#000;padding:10px;font:400 28px/1.05 var(--brush)}
+.stage .reveal small{font:600 14px/1.2 -apple-system,sans-serif}
+.stage.right{box-shadow:inset 0 0 0 5px var(--ok)}
+.stage.wrong{box-shadow:inset 0 0 0 5px var(--accent)}
+.timer{height:6px;background:var(--card2)}
+.slot{border:2px solid var(--line);background:var(--card)}
+.slot.hasimg{background:var(--card)}
+.slot.open{background:radial-gradient(circle at 50% 38%,var(--c),#0d0d12 95%);border-color:var(--ok)}
+.slot.missed{background:color-mix(in srgb,var(--c) 35%,var(--card));border-color:var(--accent)}
+.slot .lab{background:#000;padding:5px 4px}
+.slot .q{font:400 48px/1 var(--brush);color:#5a5a5a}
+.qfront div{padding:16px 20px;font-size:22px}
+.screen:not(#stolp) .qback{background:#000;box-shadow:inset 0 0 0 2px #fff}
+.screen:not(#stolp) .qflip.right .qback{box-shadow:inset 0 0 0 4px var(--ok)}
+.screen:not(#stolp) .qflip.wrong .qback{box-shadow:inset 0 0 0 4px var(--accent)}
+.qback img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.qback .qa{left:4px;right:4px;bottom:4px}
+.set{background:none;border-top:2px solid #fff;padding:16px 0}
+/* топ: имя на картинке */
+#vBar{padding-top:8px;background:#000}
+#vBar #vSearch,:is(#vTitQ,#kTitQ){background:#000;border:2px solid #fff;outline:none}
+#vBar #vSearch:focus,:is(#vTitQ,#kTitQ):focus{border-color:var(--accent)}
+#vMineBtn{background:var(--accent);color:#fff}
+#vMineBtn b{color:#fff}
+#vTitBtn,#vSort{background:var(--card2)}
+#vSugRow{text-align:center;margin:8px 0 10px}
+#vSugBtn{color:#fff;text-decoration:underline;text-underline-offset:3px;padding:6px}
+#vSug{background:var(--card)}
+#vSug input,.vadm input{background:#000}
+.vgrid{gap:6px}
+.vc{border:0;aspect-ratio:3/4.2;contain-intrinsic-size:auto 160px;background:var(--card2)}
+.vc img,.vc .vnoimg{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:top}
+.vnoimg{font:400 64px/1 var(--brush);color:#fff;background:var(--accent)}
+.vtop .r .vnoimg,.vsim .r .vnoimg{font-size:30px}
+.vc::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000c 60%,#000)}
+.vc .nm{position:relative;z-index:1;margin-top:auto;padding:0 6px 1px;text-align:center;font-size:12.5px;line-height:1.15}
+.vc .an{position:relative;z-index:1;padding:0 6px 8px;text-align:center;color:#ffffffb8}
+.vc .hrt{z-index:3;top:0;right:0;border-radius:0;background:#000000b0;color:#fff}
+.vc.on .hrt{background:var(--accent)}
+.vc.on::before{content:"";position:absolute;inset:0;box-shadow:var(--frame);z-index:2}
+#vUp{bottom:calc(86px + env(safe-area-inset-bottom));box-shadow:0 0 0 3px #000,var(--frame)}
+#vSheet,#vTitles,#kTitles{background:#000c}
+#vSheet .in,#vTitles .in,#kTitles .in{border-top:4px solid var(--accent)}
+:is(#vSheet,#vTitles,#kTitles) .hd b{font:400 30px/1 var(--brush)}
+#vSheetX,#vTitlesX,#kTitlesX,#vMineList .del{width:40px;height:40px}
+#kTitList button.on{color:#fff;background:var(--accent);padding-left:10px;padding-right:10px}
+.vtop .r .c{font:400 24px/1 var(--brush)}
+.vtop .r .n,.vtop .r:nth-child(-n+3) .n{font:400 24px/1 var(--brush);color:#fff}
+/* общий топ: первые три крупно */
+#vList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1fr);gap:6px;align-items:end}
+#vList>*{grid-column:1/-1}
+#vList .r:nth-child(-n+3){grid-row:1;flex-direction:column;gap:0;padding:0 0 10px;position:relative;text-align:center}
+#vList .r:nth-child(1){grid-column:2;background:var(--accent)}
+#vList .r:nth-child(2){grid-column:1}#vList .r:nth-child(3){grid-column:3}
+#vList .r:nth-child(-n+3) :is(img,.vnoimg){width:100%;height:auto;aspect-ratio:3/4;object-position:top}
+#vList .r:nth-child(1):nth-child(-n+3) :is(img,.vnoimg){width:calc(100% - 10px);margin-top:5px}
+#vList .r:nth-child(1){box-shadow:var(--frame)}
+#vList .r:nth-child(-n+3) .n{position:absolute;left:0;top:0;width:auto;min-width:32px;padding:6px 9px;background:#000;font-size:24px;z-index:1}
+#vList .r:nth-child(1) .n{left:5px;top:5px;font-size:34px;background:var(--accent)}
+#vList .r:nth-child(-n+3) .t{width:100%;padding:8px 8px 4px}
+#vList .r:nth-child(-n+3) .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vList .r:nth-child(1) .t small{color:#fff}
+.screen:not(#stolp) #qNext.btn{background:#fff;color:#000;box-shadow:none} /* не красная: рядом красный = неверный ответ */
 </style>
 </head>
 <body>
 
 <div class="tabs">
-  <button class="tab on" data-s="vote">Топ</button>
-  <button class="tab" data-s="king">Царь горы</button>
-  <button class="tab" data-s="guess">Угадай</button>
-  <button class="tab" data-s="quiz">Квиз</button>
-  <button class="tab gear" data-s="settings">⚙︎</button>
+  <button class="tab on" data-s="vote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20V5h6v15M3 20v-9h6M15 20v-6h6v6M2 20h20"/></svg>Топ</button>
+  <button class="tab" data-s="king"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/></svg>Царь горы</button>
+  <button class="tab" data-s="guess"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v8H8zM4 21v-5h16v5"/></svg>Угадай</button>
+  <button class="tab" data-s="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12h-8l-4 5 .5-5H3z"/><path d="M9.500 8h5v2.500h-2.500"/></svg>Квиз</button>
+  <button class="tab gear" data-s="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M19 7h2M3 17h2M12 17h9M12 4h6v6h-6zM5 14h6v6H5z"/></svg>Настройки</button>
 </div>
 
 <!-- ЦАРЬ ГОРЫ -->
 <section class="screen" id="king">
   <div id="kPick">
     <h1>Царь горы</h1>
-    <p class="sub">Кто сильнее? Выбираешь из двух. Победитель остаётся, против него выходит следующий. Все в своём прайме.</p>
+    <p class="sub">Победитель остаётся, выходит следующий</p>
     <div class="sets" id="sets"></div>
   </div>
   <div id="kSand" style="display:none">
     <button class="back" id="kSandX">← Меню</button>
     <h1 style="margin-bottom:14px">Песочница</h1>
     <div class="sets">
-      <button class="setcard" data-m="all"><div class="ico">🎲</div><div><b>Рандом</b><small>Все 3000</small></div></button>
-      <button class="setcard" data-m="top"><div class="ico">🔥</div><div><b>Известные</b><small>Топ-200</small></div></button>
-      <button class="setcard" data-m="titles"><div class="ico">📺</div><div><b>По аниме</b><small>Выбери тайтлы</small></div></button>
+      <button class="setcard" data-m="all"><div><b>Рандом</b><small>Все 3000</small></div></button>
+      <button class="setcard" data-m="top"><div><b>Известные</b><small>Топ-200</small></div></button>
+      <button class="setcard" data-m="titles"><div><b>По аниме</b><small>Выбери тайтлы</small></div></button>
     </div>
     <p class="note" id="sandNote"></p>
   </div>
@@ -356,8 +505,8 @@ html:has(body.stolpmode){background:#0b0b0d}
       <div class="music"><button id="mToggle" aria-label="Музыка">🔊</button><input type="range" id="mVol" min="0" max="100" aria-label="Громкость музыки"></div></div>
     <div class="prog"><span id="kSet"></span><span>Бой <b id="kRound"></b></span></div>
     <div class="vs">
-      <button class="fighter" id="fA"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
-      <button class="fighter" id="fB"><div class="crown">👑 держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
+      <button class="fighter" id="fA"><div class="crown">Держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
+      <button class="fighter" id="fB"><div class="crown">Держится: <span></span></div><div class="art"><div class="box"><img alt=""></div></div><div class="cap"><b></b><small></small></div></button>
       <div class="vsword">VS</div>
     </div>
     <p class="note">Жми на того, кто победит</p>
@@ -381,7 +530,6 @@ html:has(body.stolpmode){background:#0b0b0d}
 <section class="screen" id="guess">
   <div id="gPick">
     <h1>Угадай</h1>
-    <p class="sub">Персонажи идут по одному. На каждого есть время: впиши, кто это. Чем быстрее, тем больше очков.</p>
     <div class="seg" id="gLevel">
       <button data-l="easy">Лёгкий<small>4 варианта</small></button>
       <button data-l="hard">Сложный<small>вписать самому</small></button>
@@ -489,6 +637,7 @@ html:has(body.stolpmode){background:#0b0b0d}
 
 <!-- ГОЛОСОВАНИЕ (?startapp=vote) -->
 <section class="screen on" id="vote">
+  <img class="brand" src="img/logo.png" alt="Аниме курилка">
   <div class="seg"><button class="on" id="vTabMy">Мой выбор</button><button id="vTabTop">Общий топ</button><button id="vTabAdm" style="display:none">Заявки</button></div>
   <div id="vNote">Голосовать можно в Телеграме: <a href="https://t.me/anime_kurilka_bot/victorina?startapp=vote">@anime_kurilka_bot</a></div>
   <div id="vMy">
@@ -649,6 +798,7 @@ const OTHERS = `Танджиро Камадо|Tanjiro Kamado;Незуко Кам
 Пауэр|Power;Аста|Asta;Юно|Yuno;Ханма Баки|Baki Hanma;Гатс|Guts`.split(";").map(s=>{const [ru,en]=s.trim().split("|");return {ru,en,names:[ru,en]}});
 const CHAR_LIST = Object.entries(CHARS).filter(([id,c])=>c.img).map(([id,c])=>({id,...c,names:[c.ru,c.en]}));
 
+const art=p=>p.startsWith("ch/")?`img/w/${p.slice(3)}.webp`:p.startsWith("th/")?`img/${p}.webp`:`img/${p}.png`; // лёгкие копии делает tools/webp.py
 const $=id=>document.getElementById(id);
 
 // ================= РАСПОЗНАВАНИЕ =================
@@ -735,7 +885,7 @@ function createQuiz(root, cfg){
     q(".grid").innerHTML = round.map(i=>{
       const it=cfg.items[i], cls=(found.has(i)?"open":over?"missed":"")+(it.img?" hasimg":"");
       return `<div class="slot ${cls}" data-i="${i}" style="--c:${it.c||"#3b3b58"}"><div class="q">?</div>
-        ${it.img?`<img src="img/${it.img}.png" alt="" draggable="false" loading="lazy">`:""}
+        ${it.img?`<img src="${art(it.img)}" alt="" draggable="false" loading="lazy">`:""}
         <div class="lab"><div class="nm">${it.ru}</div>${it.title?`<div class="tt">${it.title}</div>`:""}</div></div>`;
     }).join("");
     q(".score").textContent=found.size; q(".miss").textContent=misses; q(".total").textContent=round.length;
@@ -844,16 +994,16 @@ document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{
 
 // ================= УГАДАЙ ПО ОДНОМУ (с таймером) =================
 const RUNS = [
-  {id:"pic", ico:"🖼️", name:"Кто это?", desc:"Картинка целиком · 10 персонажей · 10 с",
+  {id:"pic", tc:"hsl(210 55% 46%)", tile:["one","ch/gojo"], name:"Кто это?",
    items:CHAR_LIST, distract:[...OTHERS,...HASHIRA], view:"pic", n:10, sec:10},
-  {id:"sil", ico:"👤", name:"Кто это? Силуэт", desc:"Сложнее: только силуэт · 10 персонажей · 10 с",
+  {id:"sil", tile:["one sil","ch/luffy"], name:"Силуэт",
    items:CHAR_LIST, distract:[...OTHERS,...HASHIRA], view:"sil", n:10, sec:10},
-  {id:"stolp", ico:"⚔️", name:"Угадай столпа", desc:"Как в выпуске с Женей: силуэт, имя, фамилия и столп чего · 9 столпов · 30 с", open:true},
-  {id:"gridSil", ico:"🧩", name:"Все силуэты сразу", desc:"9 силуэтов на экране, без таймера", grid:true},
-  {id:"gridHashira", ico:"📋", name:"Все столпы сразу", desc:"9 пустых слотов, без таймера", grid:true},
+  {id:"stolp", tc:"#d60010", tile:["many","stolp/giyu","stolp/shinobu","stolp/rengoku","stolp/mitsuri","stolp/tengen","stolp/muichiro","stolp/sanemi"], name:"Угадай столпа", open:true},
+  {id:"gridSil", tile:["many","th/saitama","th/levi","th/zoro","th/light"], name:"Все силуэты", grid:true},
+  {id:"gridHashira", tc:"hsl(255 40% 46%)", tile:["many","stolp/obanai","stolp/gyomei","stolp/shinobu"], name:"Все столпы", grid:true},
 ];
-$("gList").innerHTML = RUNS.map((r,k)=>`<button class="setcard" data-k="${k}"><div class="ico">${r.ico}</div>
-  <div><b>${r.name}</b><small>${r.desc}</small></div></button>`).join("");
+$("gList").innerHTML = RUNS.map((r,k)=>`<button class="setcard${r.open?" wide":""}" data-k="${k}"${r.tc?` style="--tc:${r.tc}"`:""}><div class="tpic ${r.tile[0]}">${r.tile.slice(1).map(s=>`<img src="${art(s)}" alt="" loading="lazy">`).join("")}</div>
+  <div class="cp"><b>${r.name}</b></div></button>`).join("");
 document.querySelectorAll("#gList .setcard").forEach(b=>b.onclick=()=>{
   const r=RUNS[+b.dataset.k];
   if(r.open){ openStolp(); return; }
@@ -882,7 +1032,6 @@ function startRun(cfg){
     .map(p=>({...p, keys:[norm(p.ru),norm(p.en)].flatMap(n=>[n,...n.split(" ")])}))
     .sort((a,b)=>a.ru.localeCompare(b.ru,"ru"));
   $("gPick").style.display="none"; $("gEnd").style.display="none"; $("gRun").style.display="block";
-  R.order.forEach(i=>{ const it=cfg.items[i]; if(it.img){ const im=new Image(); im.src=`img/${it.img}.png`; } });
   $("gTitle").textContent=cfg.name; $("gPts").textContent=0; $("gPtsLab").textContent=cfg.tiers?"баллы":"очки";
   showItem();
 }
@@ -893,12 +1042,21 @@ function showItem(){
   const img=st.querySelector("img"); img.style.transition="none"; img.style.visibility="hidden";
   st.className="stage "+cfg.view;
   if(cfg.view==="text"){ st.querySelector(".clue").innerHTML=`<b>${it.title}</b><small>Как зовут этого столпа?</small>`; }
-  else { const src=`img/${it.img}.png`; img.onload=()=>{ img.style.visibility=""; requestAnimationFrame(()=>img.style.transition=""); };
-    img.src=src; if(img.complete&&img.naturalWidth) img.onload(); }
+  R.locked=true; clearInterval(R.timer); $("gBar").style.width="100%"; $("gBar").style.background="#fff";
+  const run=R, pos=R.pos, here=()=>R===run&&R.pos===pos&&!R.out;
+  // таймер и ответы включаются, только когда картинка на экране; обрыв связи — пробуем ещё
+  const go=()=>{ if(!here()) return; st.classList.remove("wait"); R.locked=false; R.t0=performance.now(); clearInterval(R.timer); R.timer=setInterval(tick,100); tick(); };
+  if(cfg.view!=="text"){ st.classList.add("wait");
+    const src=art(it.img); let n=0;
+    img.onload=()=>{ if(!here()) return; img.onload=img.onerror=null; img.style.visibility=""; requestAnimationFrame(()=>img.style.transition=""); go();
+      [1,2].forEach(d=>{ const x=cfg.items[R.order[pos+d]]; if(x&&x.img) new Image().src=art(x.img); }); };
+    img.onerror=()=>setTimeout(()=>{ if(here()) img.src=n%2?src+"?"+n:`img/${it.img}.png?${n}`; },n++?1500:0);
+    img.src=src;
+    const dog=setInterval(()=>{ if(!here()||!img.onload) return clearInterval(dog); img.src=src+"?w"+(++n); },6000); } // загрузка зависла — заново
   st.querySelector(".reveal").innerHTML=it.ru+(it.title?`<small>${it.title}</small>`:"");
   $("gNum").textContent=`${R.pos+1} / ${R.order.length}`;
   $("gMsg").textContent=""; $("gMsg").className="msg";
-  $("gInp").value=""; hideRunSugg(); R.locked=false;
+  $("gInp").value=""; hideRunSugg();
   const easy=level==="easy";
   $("gInpWrap").style.display=$("gGo").style.display = easy?"none":"";
   $("gOpts").style.display = easy?"grid":"none";
@@ -916,14 +1074,13 @@ function showItem(){
       $("gOpts").appendChild(b);
     });
   }
-  R.t0=performance.now(); clearInterval(R.timer);
-  R.timer=setInterval(tick,100); tick();
+  if(cfg.view==="text") go();
   if(!easy) $("gInp").focus({preventScroll:true});
 }
 function tick(){
   const left=Math.max(0,R.cfg.sec-(performance.now()-R.t0)/1000), f=left/R.cfg.sec;
   $("gBar").style.width=(f*100)+"%";
-  $("gBar").style.background = f>.5?"var(--ok)":f>.2?"var(--warn)":"var(--bad)";
+  $("gBar").style.background = f>.2?"#fff":"var(--accent)";
   if(left<=0) resolve(false,"Время вышло");
 }
 function resolve(ok, text, tier){
@@ -1012,15 +1169,22 @@ function endRun(){
 }
 $("gAgain").onclick=()=>startRun(R.cfg);
 $("gBack").onclick=()=>{ $("gEnd").style.display="none"; $("gPick").style.display="block"; };
-$("gMenu").onclick=()=>{ if(R){ clearInterval(R.timer); R.locked=true; }
+$("gMenu").onclick=()=>{ if(R){ clearInterval(R.timer); R.locked=true; R.out=true; }
   $("gRun").style.display="none"; $("gPick").style.display="block"; };
 $("gShare").onclick=()=>shareText(`«${R.cfg.name}»: угадал ${R.log.filter(l=>l.ok).length} из ${R.log.length}, ${R.pts} очков. Сможешь больше?`);
 
 // ================= ЦАРЬ ГОРЫ =================
 const hue=s=>{ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return `hsl(${Math.abs(h)%360} 55% 42%)`; };
 // боец из готового пула лежит в CHARS, из песочницы — сам несёт данные из vote.json (f.v)
+// оттенки фона, которые не спорят с артом (считает tools/webp.py)
+const BG={"aang":[285,178,255,200,222,320],"akaza":[285,255,178,200],"akaza2":[285,255,222,178,200],"baki":[178,200,222,255,285,320],"byakuya":[178,200,222,255],"dante":[178,200,222,255,285],"dante2":[178,200,222,255,285],"david":[285,320,255,345,222,178,200],"denji":[178,200,222,255,285,320],"dio":[200,222,255,285,320,178,345],"doma":[178,200,222,255,285],"eren":[178,200,222,255,285,320],"frieren":[178,200,222,285,255,320],"genos":[178,200,222,255,285,320,345],"geto":[320,285,178,200,255,345,222],"giyu":[285,255,178,200,222],"gojo":[320,178,285,200,255,222],"guts":[178,200,222,255,285,320],"guy":[285,320,255,222,200,345,178],"hange":[178,200,222,255,285,320],"hao":[178,200,222,255,285],"hitsugaya":[320,285,255,222,345,200],"ichigo":[285,178,255,200,222,320],"igris":[285,255,178,222,200],"itachi":[255,178,200,222,285],"jinwoo":[178,320,285,345],"kafka":[285,320,345,255],"kakashi":[285,178,255,200,222],"katara":[320,285,345,178],"kenpachi":[255,285,320,222],"kenshin":[178,200,222,255,285],"konan":[178,285,200,255,222],"levi":[285,320,178,255,200,222],"light":[178,200,222,255,285,320],"luffy":[285,178,255,320,200],"madara":[178,200,222,255,285],"maki":[178,200,222,255,285,320],"maki2":[178,200,222,255,285,320],"makima":[178,200,222,255,285,320],"megumi":[178,200,222,255,285,320,345],"momo":[285,178,200,255,222,320],"muzan":[178,200,222,255,285,320],"naruto":[285,320,178,255,200,222],"nezuko":[178,200,222,255,285],"okabe":[178,200,222,255,285,320],"okarun":[178,200,222,255,285],"rangiku":[178,200,222,255,285,320],"ren":[178,200,222,285,255,320],"rengoku":[178,200,222,255,285],"reze":[178,200,285,222,320,255],"rocklee":[285,255,320,222,200,345],"saitama":[178,200,222,255,285,320,345],"sakura":[200,222,255,285,178,320],"sanji":[178,200,222,255,285,320,345],"sasuke":[285,320,178,255,200,222],"shanks":[285,255,222,200,178,320],"shikamaru":[178,200,222,255,285,320],"sukuna":[178,200,222,255,285,320],"tanjiro":[222,255,285,200,320],"tengen":[178,255,200,222,285],"thorfinn":[178,200,222,255,285,320,345],"todo":[178,320,285,345],"toji":[178,200,222,255,285,320],"vash":[255,285,222,200,178],"wanglin":[178,320,285,345],"yoh":[178,200,222,255,285,320],"yuji":[285,178,255,200,222],"yujiro":[178,200,222,255,285,320],"zoro":[255,222,200,285,320,178]}, BG_ALL=[178,200,222,255,285,320,345];
+function kBg(f){ // один на всю игру; соперники — разного цвета
+  if(!K.bg) K.bg={};
+  if(K.bg[f.c]===undefined){ const o=K.bg[K.champ.c], l=shuffle(BG[(f.img||"").slice(3)]||BG_ALL); K.bg[f.c]=l.find(h=>o===undefined||Math.abs(h-o)>40)??shuffle(BG_ALL).find(h=>Math.abs(h-o)>40); }
+  return `hsl(${K.bg[f.c]} 50% 42%)`;
+}
 const kChar=f=>f.v||CHARS[f.c];
-const kSrc=f=>f.v?(/^https:\/\//.test(f.v.img||"")?f.v.img:""):f.img==="-"?"":`img/${f.img}.png`;
+const kSrc=f=>f.v?(/^https:\/\//.test(f.v.img||"")?f.v.img:""):f.img==="-"?"":art(f.img);
 const SAND_N=16; // бойцов за игру в песочнице
 let K=null; // {set, champ, next, streak, beaten:[], busy}
 
@@ -1031,7 +1195,7 @@ const CROWD_H={hitsugaya:.8, frieren:.78, kenshin:.9, tengen:1.08, rocklee:.86, 
   sakura:.84, megumi:.9, david:.95, yujiro:1.08, igris:1.05};
 function crowdFig(f,i){
   const c=CHARS[f.c], h=(CROWD_H[f.c]||1)*(i%2?.9:1)*0.9; // задний ряд чуть меньше — даль
-  return `<span><img src="img/th/${f.img.slice(3)}.png" onerror="this.onerror=null;this.src='img/${f.img}.png'" alt="" style="height:${(100*h/(1-(c.top||0))).toFixed(1)}%"></span>`;
+  return `<span><img loading="lazy" src="img/th/${f.img.slice(3)}.webp" onerror="this.onerror=null;this.src='img/${f.img}.png'" alt="" style="height:${(100*h/(1-(c.top||0))).toFixed(1)}%"></span>`;
 }
 $("sets").innerHTML = `
   <button class="setcard pool" data-k="sand">
@@ -1044,7 +1208,7 @@ $("sets").innerHTML = `
   </button>`).join("");
 document.querySelectorAll("#sets .setcard").forEach(b=>b.onclick=()=>b.dataset.k==="sand"?openSand():startKing(+b.dataset.k));
 function fill(el, f){
-  const c=kChar(f); el.style.setProperty("--c",hue(f.c));
+  const c=kChar(f); el.style.setProperty("--c",kBg(f));
   setArt(el,f); el.querySelector(".cap b").textContent=c.ru; el.querySelector(".cap small").textContent=f.v?c.t:"";
 }
 // без арта: прячем картинку, показываем большую букву
@@ -1063,9 +1227,12 @@ function setArt(el,f){
   if(!none){
     if(img.getAttribute("src")!==src){
       img.style.visibility="hidden";
-      img.onload=()=>{ if(img.getAttribute("src")===src) img.style.visibility=""; };
+      img.dataset.k=src; img.onload=()=>{ if(img.dataset.k===src) img.style.visibility=""; };
       // битая ссылка → буква, как у бойца без арта
-      img.onerror=()=>{ if(img.getAttribute("src")===src){ img.removeAttribute("src"); img.style.display="none"; el.classList.add("noimg"); } };
+      let n=0;
+      img.onerror=()=>{ if(img.dataset.k!==src) return; // обрыв связи: ещё три попытки, потом буква
+        if(n++<3){ setTimeout(()=>{ if(img.dataset.k===src) img.src=!f.v&&n===1?`img/${f.img}.png`:src+(f.v?"":"?"+n); },n*500); return; }
+        { img.removeAttribute("src"); img.style.display="none"; el.classList.add("noimg"); } };
       img.src=src; if(img.complete&&img.naturalWidth) img.onload();
     } else img.style.visibility="";
   }
@@ -1167,7 +1334,7 @@ $("fA").onclick=()=>pick("A"); $("fB").onclick=()=>pick("B");
 function endKing(){
   const s=K.set, w=K.champ, c=kChar(w), beat=K.beaten[w.c]||[];
   $("kPlay").style.display="none"; $("kEnd").style.display="block";
-  $("kChamp").style.setProperty("--c",hue(w.c)); setArt($("kChamp"),w);
+  $("kChamp").style.setProperty("--c",kBg(w)); setArt($("kChamp"),w);
   $("kName").textContent=c.ru; $("kFrom").textContent=w.v?c.t:"";
   $("kStat").textContent = beat.length ? `Твой царь горы. Уложил подряд: ${beat.length}` : "Твой царь горы";
   $("kPath").innerHTML=beat.map(f=>`<span>${vEsc(kChar(f).ru)}</span>`).join("");
@@ -1331,8 +1498,8 @@ function loadQuiz(){
 function paintQuizList(db){
   $("qList").innerHTML=db.titles.map(t=>{
     const n=Math.min(10, db.questions.filter(q=>q.t===t.id).length);
-    return `<button class="setcard" data-id="${t.id}"><div class="ico">${t.cover?`<img src="img/quiz/${t.cover}" alt="">`:"❓"}</div>
-      <div><b>${t.name}</b><small style="display:block">${n} вопросов</small></div></button>`;
+    return `<button class="setcard" data-id="${t.id}" style="--tc:hsl(210 45% 40%)"><div class="tpic q">${t.cover?`<img src="img/quiz/${t.cover}" alt="">`:""}</div>
+      <div class="cp"><b>${t.name}</b><small>${n} вопросов</small></div></button>`;
   }).join("");
   document.querySelectorAll("#qList .setcard").forEach(b=>b.onclick=()=>startQuiz(b.dataset.id));
 }
@@ -1359,10 +1526,10 @@ function qShow(){
     $("qOpts").innerHTML=[q.a,...q.w].sort(()=>Math.random()-.5).map(o=>`<button>${o}</button>`).join("");
     $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>qAnswer(b.textContent===q.a, b));
   }
-  Q.left=Q_SEC*10; $("qBar").style.width="100%"; $("qBar").style.background="var(--ok)";
+  Q.left=Q_SEC*10; $("qBar").style.width="100%"; $("qBar").style.background="#fff";
   clearInterval(Q.timer);
   Q.timer=setInterval(()=>{ Q.left--; const k=Q.left/(Q_SEC*10);
-    $("qBar").style.width=k*100+"%"; if(k<.3) $("qBar").style.background="var(--bad)";
+    $("qBar").style.width=k*100+"%"; if(k<.3) $("qBar").style.background="var(--accent)";
     if(Q.left<=0) qAnswer(false,null,true); },100);
 }
 // звук ответа (синтез, без файлов): верно — короткий «дзынь» вверх, неверно — низкий «бзз»; громкость от ползунка музыки
@@ -1426,7 +1593,7 @@ function celebrate(){
   haptic("success");
   const cv=document.createElement("canvas"); cv.className="confetti"; document.body.appendChild(cv);
   const W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio, d=devicePixelRatio, ctx=cv.getContext("2d");
-  const cols=["#ffd23f","#ff4d6d","#2ecc71","#4fb3ff","#c77dff","#ffffff"], P=[];
+  const cols=document.body.classList.contains("stolpmode")?["#ffd23f","#ff4d6d","#2ecc71","#4fb3ff","#c77dff","#ffffff"]:["#d60010","#ffffff","#ff2a3a","#ffffff","#8f000b"], P=[];
   const burst=(x,y,n,sp,up)=>{ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(Math.random()*.6+.4)*sp;
     P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,
       w:(Math.random()*6+4)*d,h:(Math.random()*10+6)*d,c:cols[i%cols.length],rib:Math.random()<.3,life:1}); } };
@@ -1698,12 +1865,8 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
 });
 if(tg){
   tg.ready(); tg.expand();
-  const p=tg.themeParams||{}, r=document.documentElement.style;
-  if(p.bg_color) r.setProperty("--bg",p.bg_color);
-  if(p.secondary_bg_color) r.setProperty("--card",p.secondary_bg_color);
-  if(p.text_color) r.setProperty("--text",p.text_color);
-  if(p.hint_color) r.setProperty("--muted",p.hint_color);
-  if(p.button_color) r.setProperty("--accent",p.button_color);
+  // цвета свои, тему Телеграма не берём; шапка и низ — чёрные
+  ["setHeaderColor","setBackgroundColor","setBottomBarColor"].forEach(f=>{ try{ tg[f]("#000000"); }catch(e){} });
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
   const backs=[["kTitles","kTitlesX"],["kSand","kSandX"],["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
