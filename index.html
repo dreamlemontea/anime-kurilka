@@ -246,13 +246,21 @@ html:has(body.stolpmode){background:#0b0b0d}
 #vSearch{width:100%;padding:11px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font:inherit;margin-bottom:10px}
 #vCount{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
 #vCount b{color:var(--text)}
+#vBar{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px 2px;padding:6px 16px 1px}
+#vBar #vSearch{margin-bottom:6px}
+#vMineBtn{background:var(--card);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600}
+#vUp{display:none;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 14px #0008}
+#vSheet{display:none;position:fixed;inset:0;z-index:20;background:#000a}
+#vSheet .in{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#vSheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+#vSheetX,#vMineList .del{background:var(--card2);border-radius:50%;width:34px;height:34px;flex:none}
 #vSugBtn{background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0}
 #vSug{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:none}
 #vSug input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit;margin-bottom:8px}
 #vSug .row{display:flex;gap:8px}
 #vSugOk{color:var(--ok);font-size:14px;text-align:center;padding:4px 0;display:none}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.vc{position:relative;background:var(--card);border-radius:12px;overflow:hidden;text-align:left;padding:0;border:2px solid transparent}
+.vc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;content-visibility:auto;contain-intrinsic-size:auto 210px;position:relative;background:var(--card);border-radius:12px;overflow:hidden;text-align:left;padding:0;border:2px solid transparent}
 .vc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--card2)}
 .vc .nm{padding:6px 7px 1px;font-size:12px;font-weight:700;line-height:1.2}
 .vc .an{padding:0 7px 7px;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -274,6 +282,8 @@ html:has(body.stolpmode){background:#0b0b0d}
 .vadm{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px}
 .vadm input{width:100%;padding:9px 11px;border-radius:9px;border:0;background:var(--card2);color:var(--text);font:inherit;margin-bottom:6px}
 .vadm .row{display:flex;gap:8px}
+.vadm .pvbad{color:var(--bad);font-size:13px;margin-bottom:6px}
+.vadm .pv{display:block;width:90px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:6px;background:var(--card2)}
 .vempty{color:var(--muted);text-align:center;padding:30px 0}
 </style>
 </head>
@@ -434,11 +444,14 @@ html:has(body.stolpmode){background:#0b0b0d}
   <div class="seg"><button class="on" id="vTabMy">Мой выбор</button><button id="vTabTop">Общий топ</button><button id="vTabAdm" style="display:none">Заявки</button></div>
   <div id="vNote">Голосовать можно в Телеграме: <a href="https://t.me/anime_kurilka_bot/victorina?startapp=vote">@anime_kurilka_bot</a></div>
   <div id="vMy">
-    <input id="vSearch" type="search" placeholder="Найти персонажа" autocomplete="off">
-    <div id="vCount"><span>Выбрано <b id="vN">0</b> из 10</span><button id="vSugBtn">Нет нужного?</button></div>
+    <div id="vBar">
+      <input id="vSearch" type="search" enterkeyhint="search" placeholder="Найти персонажа" autocomplete="off">
+      <div id="vCount"><button id="vMineBtn">♥ Мои: <b id="vN">0</b> из 10</button><button id="vSugBtn">Нет нужного?</button></div>
+    </div>
     <div id="vSug">
       <input id="vSugName" maxlength="60" placeholder="Персонаж">
       <input id="vSugAnime" maxlength="80" placeholder="Из какого аниме">
+      <input id="vSugImg" maxlength="500" inputmode="url" placeholder="Ссылка на картинку (если есть)">
       <div class="row"><button class="btn ghost" id="vSugX">Отмена</button><button class="btn" id="vSugSend">Предложить</button></div>
     </div>
     <div id="vSugOk">Отправлено на проверку</div>
@@ -446,6 +459,8 @@ html:has(body.stolpmode){background:#0b0b0d}
   </div>
   <div id="vTop" style="display:none"><div class="vtop" id="vList"></div></div>
   <div id="vAdm" style="display:none"><div id="vAdmList"></div></div>
+  <button id="vUp" aria-label="Наверх">↑</button>
+  <div id="vSheet"><div class="in"><div class="hd"><b>Мои персонажи</b><button id="vSheetX" aria-label="Закрыть">✕</button></div><div class="vtop" id="vMineList"></div></div></div>
 </section>
 
 <section class="screen" id="settings">
@@ -1325,7 +1340,7 @@ let vAdmin=false;
 const VoteAPI=vOnline?{
   async mine(){ if(!vInit()) return []; const m=await vRpc("vote_me",{init_data:vInit()}); vAdmin=!!m.admin; return m.picks||[]; },
   async save(ids){ await vRpc("vote_save",{init_data:vInit(),picks:ids}); },
-  async suggest(x){ await vRpc("vote_suggest",{init_data:vInit(),name:x.name,anime:x.anime}); },
+  async suggest(x){ await vRpc("vote_suggest",{init_data:vInit(),name:x.name,anime:x.anime,img:x.img||""}); },
   async top(){ return (await vRpc("vote_top"))||[]; },
   async extra(){ return (await vRpc("vote_extra"))||[]; },
   async adminList(){ return (await vRpc("vote_admin_list",{init_data:vInit()}))||[]; },
@@ -1339,7 +1354,8 @@ const VoteAPI=vOnline?{
 };
 let VCH=null, vMine=[];
 const vEsc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const vPic=c=>/^https:\/\//.test(c.img||"")?`<img loading="lazy" src="${vEsc(c.img)}" alt="">`:`<div class="vnoimg">${vEsc((c.ru||"?")[0])}</div>`;
+function vBad(i){ const d=document.createElement("div"); d.className="vnoimg"; d.textContent=i.dataset.l||"?"; i.replaceWith(d); } // битая ссылка → буква
+const vPic=c=>/^https:\/\//.test(c.img||"")?`<img loading="lazy" src="${vEsc(c.img)}" alt="" data-l="${vEsc((c.ru||"?")[0])}" onerror="vBad(this)">`:`<div class="vnoimg">${vEsc((c.ru||"?")[0])}</div>`;
 const vNorm=t=>String(t).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]/g,"");
 async function loadVote(){
   if(VCH) return;
@@ -1363,6 +1379,24 @@ $("vGrid").onclick=async e=>{
   else { vMine.push(id); haptic("success"); }
   vPaint(); vQueueSave();
 };
+// Мои персонажи: окно поверх списка, открывается с любого места
+function vShowMine(){
+  const by=Object.fromEntries((VCH||[]).map(c=>[c.id,c]));
+  $("vMineList").innerHTML=vMine.length?vMine.map(id=>{ const c=by[id]; return c?`<div class="r">${vPic(c)}<span class="t"><b>${vEsc(c.ru)}</b><small>${vEsc(c.t)}</small></span><button class="del" data-id="${id}" aria-label="Убрать">✕</button></div>`:""; }).join(""):`<div class="vempty">Пока никого</div>`;
+}
+$("vMineBtn").onclick=()=>{ $("vSearch").blur(); vShowMine(); $("vSheet").style.display="block"; };
+$("vSheetX").onclick=()=>{ $("vSheet").style.display="none"; };
+$("vSheet").onclick=e=>{ if(e.target===$("vSheet")) $("vSheetX").click(); };
+$("vMineList").onclick=e=>{
+  const b=e.target.closest(".del"); if(!b) return;
+  const i=vMine.indexOf(+b.dataset.id); if(i<0) return;
+  vMine.splice(i,1); vPaint(); vShowMine(); vQueueSave();
+};
+// Наверх + клавиатура уходит, как только начал листать
+$("vUp").onclick=()=>window.scrollTo(0,0);
+setInterval(()=>{ $("vUp").style.display=$("vote").classList.contains("on")&&window.scrollY>700?"block":"none"; },250);
+document.addEventListener("touchmove",()=>{ if(document.activeElement===$("vSearch")) $("vSearch").blur(); },{passive:true});
+$("vSearch").onkeydown=e=>{ if(e.key==="Enter") $("vSearch").blur(); };
 let vSaving=false, vDirty=false;
 async function vQueueSave(){
   if(vSaving){ vDirty=true; return; }
@@ -1371,6 +1405,7 @@ async function vQueueSave(){
   vSaving=false;
 }
 $("vSearch").oninput=()=>{
+  const gy=$("vMy").getBoundingClientRect().top+window.scrollY; if(window.scrollY>gy) window.scrollTo(0,gy); // результаты — с начала
   const q=vNorm($("vSearch").value);
   $("vGrid").querySelectorAll(".vc").forEach((b,k)=>{ const c=VCH[k]; b.style.display=!q||vNorm(c.ru+c.en+c.t).includes(q)?"":"none"; });
 };
@@ -1391,7 +1426,8 @@ async function vShowAdm(){
   if(!q.length){ box.innerHTML=`<div class="vempty">Заявок нет</div>`; return; }
   box.innerHTML=q.map(x=>`<div class="vadm" data-id="${x.id}">
     <input class="ru" value="${vEsc(x.name)}" placeholder="Имя"><input class="t" value="${vEsc(x.anime)}" placeholder="Аниме">
-    <input class="img" placeholder="Ссылка на картинку (https://…)">
+    ${/^https:\/\//.test(x.img||"")?`<img class="pv" src="${vEsc(x.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pvbad',textContent:'Картинка не открывается'}))">`:""}
+    <input class="img" value="${vEsc(x.img||"")}" placeholder="Ссылка на картинку (https://…)">
     <div class="row"><button class="btn ghost no">Отклонить</button><button class="btn ok">Одобрить</button></div></div>`).join("");
 }
 $("vAdmList").onclick=async e=>{
@@ -1402,14 +1438,16 @@ $("vAdmList").onclick=async e=>{
   try{ await VoteAPI.adminDecide(+card.dataset.id,ok,c); card.remove(); haptic("success"); }catch(e){ b.disabled=false; haptic("error"); }
   if(!$("vAdmList").children.length) $("vAdmList").innerHTML=`<div class="vempty">Заявок нет</div>`;
 };
-$("vSugBtn").onclick=()=>{ const o=$("vSug").style.display==="block"; $("vSug").style.display=o?"none":"block"; $("vSugOk").style.display="none"; if(!o){ $("vSugName").value=$("vSearch").value; $("vSugName").focus(); } };
+$("vSugBtn").onclick=()=>{ const o=$("vSug").style.display==="block"; $("vSug").style.display=o?"none":"block"; $("vSugOk").style.display="none"; if(!o){ $("vSugName").value=$("vSearch").value; window.scrollTo(0,0); $("vSugName").focus(); } };
 $("vSugX").onclick=()=>{ $("vSug").style.display="none"; };
 $("vSugSend").onclick=async()=>{
-  const name=$("vSugName").value.trim(), anime=$("vSugAnime").value.trim();
+  const name=$("vSugName").value.trim(), anime=$("vSugAnime").value.trim(); let img=$("vSugImg").value.trim();
+  if(img && !/^https:\/\//.test(img)){ if(/^[\w.-]+\.[a-z]{2,}\//i.test(img)) img="https://"+img; else { haptic("error"); $("vSugImg").focus(); return; } }
   if(name.length<2||anime.length<2){ haptic("error"); (name.length<2?$("vSugName"):$("vSugAnime")).focus(); return; }
   if(!vCanVote()){ $("vNote").style.display="block"; return; }
-  try{ await VoteAPI.suggest({name,anime}); }catch(e){ console.warn(e); haptic("error"); return; }
-  $("vSugName").value=$("vSugAnime").value=""; $("vSug").style.display="none"; $("vSugOk").style.display="block"; haptic("success");
+  try{ if(tg&&tg.requestWriteAccess&&tg.isVersionAtLeast("6.9")) tg.requestWriteAccess(); }catch(e){} // чтобы бот мог написать об одобрении
+  try{ await VoteAPI.suggest({name,anime,img}); }catch(e){ console.warn(e); haptic("error"); return; }
+  $("vSugName").value=$("vSugAnime").value=$("vSugImg").value=""; $("vSug").style.display="none"; $("vSugOk").style.display="block"; haptic("success");
 };
 function openVote(){
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.s==="vote"));
@@ -1446,7 +1484,7 @@ if(tg){
   if(p.button_color) r.setProperty("--accent",p.button_color);
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
-  const backs=[["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
+  const backs=[["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
   const open=()=>backs.find(([v])=>$(v).style.display==="block" && $(v).closest(".screen").classList.contains("on"));
   tg.BackButton.onClick(()=>{ const b=open(); if(b) $(b[1]).click(); });
   setInterval(()=>{ open() ? tg.BackButton.show() : tg.BackButton.hide(); },300);
