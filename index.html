@@ -280,15 +280,15 @@ html:has(body.stolpmode){background:#0b0b0d}
 <body>
 
 <div class="tabs">
-  <button class="tab on" data-s="king">Царь горы</button>
+  <button class="tab on" data-s="vote">Топ</button>
+  <button class="tab" data-s="king">Царь горы</button>
   <button class="tab" data-s="guess">Угадай</button>
   <button class="tab" data-s="quiz">Квиз</button>
-  <button class="tab" data-s="vote">Топ</button>
   <button class="tab gear" data-s="settings">⚙︎</button>
 </div>
 
 <!-- ЦАРЬ ГОРЫ -->
-<section class="screen on" id="king">
+<section class="screen" id="king">
   <div id="kPick">
     <h1>Царь горы</h1>
     <p class="sub">Кто сильнее? Выбираешь из двух. Победитель остаётся, против него выходит следующий. Все в своём прайме.</p>
@@ -430,7 +430,7 @@ html:has(body.stolpmode){background:#0b0b0d}
 </section>
 
 <!-- ГОЛОСОВАНИЕ (?startapp=vote) -->
-<section class="screen" id="vote">
+<section class="screen on" id="vote">
   <div class="seg"><button class="on" id="vTabMy">Мой выбор</button><button id="vTabTop">Общий топ</button><button id="vTabAdm" style="display:none">Заявки</button></div>
   <div id="vNote">Голосовать можно в Телеграме: <a href="https://t.me/anime_kurilka_bot/victorina?startapp=vote">@anime_kurilka_bot</a></div>
   <div id="vMy">
@@ -1453,10 +1453,10 @@ if(tg){
 }
 // Ссылка сразу на пул: t.me/anime_kurilka_bot/victorina?startapp=pool5 (или ?pool=5 на сайте)
 { const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("pool")||new URLSearchParams(location.search).get("app")||"";
-  if(/^vote/i.test(sp)) openVote();
+  if(!sp || /^vote/i.test(sp)) openVote(); // «Топ» — стартовая вкладка
   else if(/stolp/i.test(sp)) openStolp();
   else if(/^quiz/i.test(sp)) openQuiz(String(sp).split("_")[1]); // ?startapp=quiz или quiz_aot
-  else { const n=+(String(sp).match(/\d+/)||[0])[0]; if(n>=1&&n<=SETS.length) startKing(n-1); } }
+  else { const n=+(String(sp).match(/\d+/)||[0])[0]; if(n>=1&&n<=SETS.length){ document.querySelector('.tab[data-s="king"]').click(); startKing(n-1); } } }
 </script>
 </body>
 </html>
