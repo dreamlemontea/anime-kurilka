@@ -249,11 +249,27 @@ html:has(body.stolpmode){background:#0b0b0d}
 #vBar{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px 2px;padding:6px 16px 1px}
 #vBar #vSearch{margin-bottom:6px}
 #vMineBtn{background:var(--card);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600}
+#vBar #vCount{gap:8px}
+#vTitBtn,#vSort{background:var(--card);color:var(--text);border:0;border-radius:10px;padding:6px 10px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;min-width:0}
+#vTitBtn{flex:1;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+#vTitBtn span{overflow:hidden;text-overflow:ellipsis}
+#vTitBtn.on{background:var(--accent);color:#fff}
+#vMineBtn{white-space:nowrap}
+#vSugRow{text-align:right;margin:2px 0 8px}
+#vTitles .in{height:80vh}
+#vTitQ{width:100%;margin-bottom:8px;padding:11px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font:inherit}
+#vTitList button{background:none;color:var(--text);border:0;font-family:inherit;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--card2);font-size:15px}
+#vTitList small{color:var(--muted)}
+.vsim{display:none}
+.vsim p{margin:2px 0 6px;font-size:14px;color:var(--muted)}
+.vsim .r{color:var(--text);border:0;font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border-radius:12px;padding:6px 10px;margin-bottom:6px}
+.vsim .r img,.vsim .r .vnoimg{width:38px;height:50px;object-fit:cover;border-radius:8px;flex:none;font-size:18px}
+.vsim .r small{display:block;color:var(--muted)}
 #vUp{display:none;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 14px #0008}
-#vSheet{display:none;position:fixed;inset:0;z-index:20;background:#000a}
-#vSheet .in{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
-#vSheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
-#vSheetX,#vMineList .del{background:var(--card2);border-radius:50%;width:34px;height:34px;flex:none}
+#vSheet,#vTitles{display:none;position:fixed;inset:0;z-index:20;background:#000a}
+#vSheet .in,#vTitles .in{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#vSheet .hd,#vTitles .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+#vSheetX,#vTitlesX,#vMineList .del{background:var(--card2);border-radius:50%;width:34px;height:34px;flex:none}
 #vSugBtn{background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0}
 #vSug{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:none}
 #vSug input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit;margin-bottom:8px}
@@ -446,10 +462,13 @@ html:has(body.stolpmode){background:#0b0b0d}
   <div id="vMy">
     <div id="vBar">
       <input id="vSearch" type="search" enterkeyhint="search" placeholder="Найти персонажа" autocomplete="off">
-      <div id="vCount"><button id="vMineBtn">♥ Мои: <b id="vN">0</b> из 10</button><button id="vSugBtn">Нет нужного?</button></div>
+      <div id="vCount"><button id="vMineBtn">♥ Мои <b id="vN">0</b>/10</button><button id="vTitBtn"><span>Аниме</span> ▾</button>
+        <select id="vSort" aria-label="Сортировка"><option value="pop">Популярные</option><option value="votes">По голосам</option><option value="abc">По алфавиту</option><option value="rnd">Вперемешку</option></select></div>
     </div>
+    <div id="vSugRow"><button id="vSugBtn">Нет нужного? Предложи</button></div>
     <div id="vSug">
-      <input id="vSugName" maxlength="60" placeholder="Персонаж">
+      <input id="vSugName" maxlength="60" placeholder="Персонаж" autocomplete="off">
+      <div id="vSim" class="vsim"></div>
       <input id="vSugAnime" maxlength="80" placeholder="Из какого аниме">
       <input id="vSugImg" maxlength="500" inputmode="url" placeholder="Ссылка на картинку (если есть)">
       <div class="row"><button class="btn ghost" id="vSugX">Отмена</button><button class="btn" id="vSugSend">Предложить</button></div>
@@ -461,6 +480,7 @@ html:has(body.stolpmode){background:#0b0b0d}
   <div id="vAdm" style="display:none"><div id="vAdmList"></div></div>
   <button id="vUp" aria-label="Наверх">↑</button>
   <div id="vSheet"><div class="in"><div class="hd"><b>Мои персонажи</b><button id="vSheetX" aria-label="Закрыть">✕</button></div><div class="vtop" id="vMineList"></div></div></div>
+  <div id="vTitles"><div class="in"><div class="hd"><b>Аниме</b><button id="vTitlesX" aria-label="Закрыть">✕</button></div><input id="vTitQ" type="search" placeholder="Найти аниме" autocomplete="off"><div id="vTitList"></div></div></div>
 </section>
 
 <section class="screen" id="settings">
@@ -1344,7 +1364,7 @@ const VoteAPI=vOnline?{
   async top(){ return (await vRpc("vote_top"))||[]; },
   async extra(){ return (await vRpc("vote_extra"))||[]; },
   async adminList(){ return (await vRpc("vote_admin_list",{init_data:vInit()}))||[]; },
-  async adminDecide(sid,ok,c){ await vRpc("vote_admin_decide",{init_data:vInit(),sid,ok,ru:c.ru||"",t:c.t||"",img:c.img||""}); }
+  async adminDecide(sid,ok,c,dup){ await vRpc("vote_admin_decide",{init_data:vInit(),sid,ok,ru:c.ru||"",t:c.t||"",img:c.img||"",dup:dup||""}); }
 }:{
   async mine(){ try{ return JSON.parse(localStorage.getItem("voteMine")||"[]"); }catch(e){ return []; } },
   async save(ids){ try{ localStorage.setItem("voteMine",JSON.stringify(ids)); }catch(e){} },
@@ -1357,12 +1377,81 @@ const vEsc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function vBad(i){ const d=document.createElement("div"); d.className="vnoimg"; d.textContent=i.dataset.l||"?"; i.replaceWith(d); } // битая ссылка → буква
 const vPic=c=>/^https:\/\//.test(c.img||"")?`<img loading="lazy" src="${vEsc(c.img)}" alt="" data-l="${vEsc((c.ru||"?")[0])}" onerror="vBad(this)">`:`<div class="vnoimg">${vEsc((c.ru||"?")[0])}</div>`;
 const vNorm=t=>String(t).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]/g,"");
+// Имена пишут по-разному (Мегуми/Мэгуми, Джинву/Дзинву, Шинобу/Синобу) — сводим к одному виду
+const vKey=t=>String(t).toLowerCase().replace(/[ёэ]/g,"е").replace(/й/g,"и").replace(/дж|дз/g,"з").replace(/ш|щ/g,"с").replace(/ч|ц/g,"т").replace(/[ьъ]/g,"").replace(/я/g,"а").replace(/ю/g,"у").replace(/ы/g,"и").replace(/ву/g,"у").replace(/([a-zа-я])\1+/g,"$1");
+const vWords=t=>vKey(t).split(/[^a-zа-я0-9]+/).filter(w=>w.length>1);
+function vLev(a,b,max){ // расстояние Левенштейна с отсечкой
+  if(Math.abs(a.length-b.length)>max) return 9;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[b.length];
+}
+function vWordHit(q,w){ // 0 — не похоже, 1 — точно
+  if(q===w) return 1;
+  if(q.length>=3&&w.startsWith(q)) return .85;
+  const m=q.length>=7?2:q.length>=4?1:0; if(!m) return 0;
+  const d=vLev(q,w,m); return d<=m?.8-.1*(d-1):0;
+}
+function vSimilar(name,anime,n){
+  const q=vWords(name), j=vKey(name).replace(/[^a-zа-я0-9]/g,""); if(j.length<3) return [];
+  const a=vWords(anime||"").filter(w=>w.length>2), res=[];
+  for(const c of VCH||[]){
+    let sc=0, best=0; for(const w of q){ let b=0; for(const x of c._w){ const h=vWordHit(w,x); if(h>b) b=h; if(b===1) break; } sc+=b; if(b>best) best=b; }
+    sc/=q.length||1;
+    if(sc<.8&&j.length>=5&&c._j.some(x=>vLev(j,x,j.length>=8?2:1)<9&&vLev(j,x,2)<=(j.length>=8?2:1))) sc=best=.8; // слитно: «Сун Джин Ву» = «Сон Джин У»
+    if(!best) continue;
+    if(sc<(q.length>1?.45:.69)) continue;
+    const full=sc; // насколько совпало само имя
+    if(a.length&&a.some(w=>c._t.some(x=>vWordHit(w,x)))) sc+=.3;
+    res.push({c,sc,full});
+  }
+  const strong=res.some(x=>x.full>=.79); // нашли само имя — однофамильцев не показываем
+  return res.filter(x=>!strong||x.full>=.6).sort((x,y)=>y.sc-x.sc).slice(0,n||4);
+}
+const vSimRow=c=>`<button class="r" type="button" data-id="${c.id}">${vPic(c)}<span><b>${vEsc(c.ru)}</b><small>${vEsc(c.t)}</small></span></button>`;
+let vTit="", vVotes=null;
+const vCards=new Map();
+async function vSortGrid(){
+  const m=$("vSort").value, a=VCH.slice();
+  if(m==="abc") a.sort((x,y)=>x.ru.localeCompare(y.ru,"ru"));
+  if(m==="rnd") for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  if(m==="votes"){ try{ vVotes=Object.fromEntries((await VoteAPI.top()).map(r=>[r.id,r.n])); }catch(e){ vVotes=vVotes||{}; } a.sort((x,y)=>(vVotes[y.id]||0)-(vVotes[x.id]||0)); }
+  $("vGrid").append(...a.map(c=>vCards.get(c.id)));
+}
+function vToStart(){ const gy=$("vMy").getBoundingClientRect().top+window.scrollY; if(window.scrollY>gy) window.scrollTo(0,gy); }
+function vFilter(){
+  vToStart();
+  const raw=$("vSearch").value, q=vNorm(raw), k=vKey(raw).replace(/[^a-zа-я0-9]/g,"");
+  let ok=c=>!q||c._n.includes(q)||(k.length>2&&c._k.includes(k));
+  if(q&&!VCH.some(c=>(!vTit||c.t===vTit)&&ok(c))){ const l=vSimilar(raw,"",30), s=new Set(l.filter(r=>r.sc>=l[0].sc-.05).map(r=>r.c.id)); ok=c=>s.has(c.id); } // ничего точного — похожие
+  VCH.forEach(c=>{ vCards.get(c.id).style.display=(!vTit||c.t===vTit)&&ok(c)?"":"none"; });
+}
+function vShowTitles(){
+  const n={}; VCH.forEach(c=>{ if(c.t) n[c.t]=(n[c.t]||0)+1; });
+  const raw=$("vTitQ").value, q=vNorm(raw), k=vKey(raw).replace(/[^a-zа-я0-9]/g,"");
+  const l=Object.keys(n).filter(t=>!q||vNorm(t).includes(q)||(k&&vKey(t).replace(/[^a-zа-я0-9]/g,"").includes(k))).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,"ru"));
+  $("vTitList").innerHTML=(q?"":`<button data-t="">Все аниме<small>${VCH.length}</small></button>`)+l.map(t=>`<button data-t="${vEsc(t)}">${vEsc(t)}<small>${n[t]}</small></button>`).join("");
+}
+$("vTitBtn").onclick=()=>{ if(!VCH) return; $("vSearch").blur(); $("vTitQ").value=""; vShowTitles(); $("vTitles").style.display="block"; $("vTitles").firstElementChild.scrollTop=0; };
+$("vTitlesX").onclick=()=>{ $("vTitles").style.display="none"; };
+$("vTitles").onclick=e=>{ if(e.target===$("vTitles")) $("vTitlesX").click(); };
+$("vTitQ").oninput=vShowTitles;
+$("vTitList").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  vTit=b.dataset.t; $("vTitBtn").firstElementChild.textContent=vTit||"Аниме"; $("vTitBtn").classList.toggle("on",!!vTit);
+  $("vSearch").value=""; $("vTitlesX").click(); vFilter();
+};
+$("vSort").onchange=async()=>{ if(!VCH) return; await vSortGrid(); vToStart(); };
 async function loadVote(){
   if(VCH) return;
   try{ VCH=await (await fetch("vote.json",{cache:"no-cache"})).json(); }catch(e){ VCH=[]; }
-  try{ VCH=(await VoteAPI.extra()).concat(VCH); }catch(e){}
+  try{ const kk=c=>vKey(c.ru+c.t).replace(/[^a-zа-я0-9]/g,""), have=new Set(VCH.map(kk)); // одобренного дубля не показываем
+    VCH=(await VoteAPI.extra()).filter(c=>!have.has(kk(c))).concat(VCH); }catch(e){}
   try{ vMine=(await VoteAPI.mine()).filter(id=>VCH.some(c=>c.id===id)); }catch(e){ console.warn(e); vMine=[]; }
+  VCH.forEach(c=>{ c._n=vNorm(c.ru+c.en+c.t); c._k=vKey((c.ru+" "+(c.en||"")+" "+c.t)).replace(/[^a-zа-я0-9]/g,""); c._w=vWords(c.ru+" "+(c.en||"")); c._j=[c.ru,c.en||""].map(x=>vKey(x).replace(/[^a-zа-я0-9]/g,"")).filter(Boolean); c._t=vWords(c.t); });
   $("vGrid").innerHTML=VCH.map(c=>`<button class="vc" data-id="${c.id}">${vPic(c)}<span class="hrt">♥</span><div class="nm">${vEsc(c.ru)}</div><div class="an">${vEsc(c.t)}</div></button>`).join("");
+  $("vGrid").querySelectorAll(".vc").forEach(b=>vCards.set(+b.dataset.id,b));
+  if($("vSort").value!=="pop") vSortGrid();
   if(vAdmin) $("vTabAdm").style.display="";
   vPaint();
 }
@@ -1404,11 +1493,7 @@ async function vQueueSave(){
   do{ vDirty=false; try{ await VoteAPI.save(vMine.slice()); }catch(e){ console.warn(e); haptic("error"); } }while(vDirty);
   vSaving=false;
 }
-$("vSearch").oninput=()=>{
-  const gy=$("vMy").getBoundingClientRect().top+window.scrollY; if(window.scrollY>gy) window.scrollTo(0,gy); // результаты — с начала
-  const q=vNorm($("vSearch").value);
-  $("vGrid").querySelectorAll(".vc").forEach((b,k)=>{ const c=VCH[k]; b.style.display=!q||vNorm(c.ru+c.en+c.t).includes(q)?"":"none"; });
-};
+$("vSearch").oninput=()=>{ if(VCH) vFilter(); };
 async function vShowTop(){
   let rows=[]; try{ rows=(await VoteAPI.top()).sort((a,b)=>b.n-a.n); }catch(e){ console.warn(e); }
   const by=Object.fromEntries(VCH.map(c=>[c.id,c]));
@@ -1428,25 +1513,50 @@ async function vShowAdm(){
     <input class="ru" value="${vEsc(x.name)}" placeholder="Имя"><input class="t" value="${vEsc(x.anime)}" placeholder="Аниме">
     ${/^https:\/\//.test(x.img||"")?`<img class="pv" src="${vEsc(x.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pvbad',textContent:'Картинка не открывается'}))">`:""}
     <input class="img" value="${vEsc(x.img||"")}" placeholder="Ссылка на картинку (https://…)">
+    ${(l=>l.length?`<div class="vsim" style="display:block"><p>Уже есть? Нажми на него — заявка закроется</p>${l.map(r=>vSimRow(r.c)).join("")}</div>`:"")(vSimilar(x.name,x.anime,3))}
     <div class="row"><button class="btn ghost no">Отклонить</button><button class="btn ok">Одобрить</button></div></div>`).join("");
 }
 $("vAdmList").onclick=async e=>{
   const b=e.target.closest("button"); if(!b) return; const card=b.closest(".vadm"), ok=b.classList.contains("ok");
   const c={ru:card.querySelector(".ru").value.trim(),t:card.querySelector(".t").value.trim(),img:card.querySelector(".img").value.trim()};
+  const d=b.classList.contains("r")&&VCH.find(x=>x.id===+b.dataset.id), dup=d?d.ru+(d.t?" ("+d.t+")":""):"";
   if(ok&&c.ru.length<2) return;
   b.disabled=true;
-  try{ await VoteAPI.adminDecide(+card.dataset.id,ok,c); card.remove(); haptic("success"); }catch(e){ b.disabled=false; haptic("error"); }
+  try{ await VoteAPI.adminDecide(+card.dataset.id,ok,c,dup); card.remove(); haptic("success"); }catch(e){ b.disabled=false; haptic("error"); }
   if(!$("vAdmList").children.length) $("vAdmList").innerHTML=`<div class="vempty">Заявок нет</div>`;
 };
-$("vSugBtn").onclick=()=>{ const o=$("vSug").style.display==="block"; $("vSug").style.display=o?"none":"block"; $("vSugOk").style.display="none"; if(!o){ $("vSugName").value=$("vSearch").value; window.scrollTo(0,0); $("vSugName").focus(); } };
+$("vSugBtn").onclick=()=>{ const o=$("vSug").style.display==="block"; $("vSug").style.display=o?"none":"block"; $("vSugOk").style.display="none"; if(!o){ $("vSugName").value=$("vSearch").value; vSimPaint(); window.scrollTo(0,0); $("vSugName").focus(); } };
 $("vSugX").onclick=()=>{ $("vSug").style.display="none"; };
+// Похожие на то, что человек вписал: нажал — сразу видит карточку, заявка не нужна
+let vSimOk="";
+const vSimNow=()=>vSimilar($("vSugName").value,$("vSugAnime").value,4);
+function vSimPaint(){
+  const l=vSimNow(), b=$("vSim"); b.style.display=l.length?"block":"none";
+  b.innerHTML=l.length?`<p>Может, ты про него?</p>`+l.map(r=>vSimRow(r.c)).join(""):"";
+  $("vSugSend").textContent="Предложить"; vSimOk="";
+}
+$("vSugName").oninput=$("vSugAnime").oninput=vSimPaint;
+$("vSim").onclick=e=>{
+  const r=e.target.closest(".r"); if(!r) return; const c=VCH.find(x=>x.id===+r.dataset.id);
+  $("vSug").style.display="none"; $("vSugName").value=$("vSugAnime").value=$("vSugImg").value="";
+  vTit=""; $("vTitBtn").firstElementChild.textContent="Аниме"; $("vTitBtn").classList.remove("on");
+  $("vSearch").value=c.ru; vFilter();
+};
+let vSending=false;
 $("vSugSend").onclick=async()=>{
+  if(vSending) return;
   const name=$("vSugName").value.trim(), anime=$("vSugAnime").value.trim(); let img=$("vSugImg").value.trim();
   if(img && !/^https:\/\//.test(img)){ if(/^[\w.-]+\.[a-z]{2,}\//i.test(img)) img="https://"+img; else { haptic("error"); $("vSugImg").focus(); return; } }
   if(name.length<2||anime.length<2){ haptic("error"); (name.length<2?$("vSugName"):$("vSugAnime")).focus(); return; }
   if(!vCanVote()){ $("vNote").style.display="block"; return; }
+  // имя совпало полностью — сначала переспросить
+  const same=vSimNow().some(r=>r.full>=.79), key=name+"|"+anime;
+  if(same&&vSimOk!==key){ vSimPaint(); vSimOk=key; $("vSugSend").textContent="Это другой, отправить"; haptic("error"); return; }
+  vSending=true; $("vSugSend").disabled=true;
   try{ if(tg&&tg.requestWriteAccess&&tg.isVersionAtLeast("6.9")) tg.requestWriteAccess(); }catch(e){} // чтобы бот мог написать об одобрении
-  try{ await VoteAPI.suggest({name,anime,img}); }catch(e){ console.warn(e); haptic("error"); return; }
+  try{ await VoteAPI.suggest({name,anime,img}); }catch(e){ console.warn(e); haptic("error"); $("vSugOk").textContent=/too many/.test(e.message)?"У тебя уже 5 заявок на проверке, дождись ответа":"Не отправилось, попробуй ещё раз"; $("vSugOk").style.display="block"; return; }
+  finally{ vSending=false; $("vSugSend").disabled=false; }
+  $("vSugOk").textContent="Отправлено на проверку"; vSimOk="";
   $("vSugName").value=$("vSugAnime").value=$("vSugImg").value=""; $("vSug").style.display="none"; $("vSugOk").style.display="block"; haptic("success");
 };
 function openVote(){
@@ -1484,7 +1594,7 @@ if(tg){
   if(p.button_color) r.setProperty("--accent",p.button_color);
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
-  const backs=[["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
+  const backs=[["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
   const open=()=>backs.find(([v])=>$(v).style.display==="block" && $(v).closest(".screen").classList.contains("on"));
   tg.BackButton.onClick(()=>{ const b=open(); if(b) $(b[1]).click(); });
   setInterval(()=>{ open() ? tg.BackButton.show() : tg.BackButton.hide(); },300);
