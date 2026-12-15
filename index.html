@@ -1419,12 +1419,15 @@ async function vSortGrid(){
   $("vGrid").append(...a.map(c=>vCards.get(c.id)));
 }
 function vToStart(){ const gy=$("vMy").getBoundingClientRect().top+window.scrollY; if(window.scrollY>gy) window.scrollTo(0,gy); }
+const vHead=t=>vNorm(t).replace(/э/g,"е"); // «Ме» = «Мэ»
 function vFilter(){
   vToStart();
   const raw=$("vSearch").value, q=vNorm(raw), k=vKey(raw).replace(/[^a-zа-я0-9]/g,"");
-  let ok=c=>!q||c._n.includes(q)||(k.length>2&&c._k.includes(k));
+  // место в выдаче: 0 — имя начинается с введённого, 1 — фамилия/второе слово, 2 — аниме, 3 — где-то внутри (с трёх букв)
+  const e=vHead(raw), rank=c=>!q?0:c._s.startsWith(e)?0:c._sw.some(w=>w.startsWith(e))?1:c._st.some(w=>w.startsWith(e))?2:q.length>2&&(c._n.includes(q)||(k.length>2&&c._k.includes(k)))?3:9;
+  let ok=c=>rank(c)<9;
   if(q&&!VCH.some(c=>(!vTit||c.t===vTit)&&ok(c))){ const l=vSimilar(raw,"",30), s=new Set(l.filter(r=>r.sc>=l[0].sc-.05).map(r=>r.c.id)); ok=c=>s.has(c.id); } // ничего точного — похожие
-  VCH.forEach(c=>{ vCards.get(c.id).style.display=(!vTit||c.t===vTit)&&ok(c)?"":"none"; });
+  VCH.forEach(c=>{ const b=vCards.get(c.id).style; b.display=(!vTit||c.t===vTit)&&ok(c)?"":"none"; b.order=q?rank(c):""; });
 }
 function vShowTitles(){
   const n={}; VCH.forEach(c=>{ if(c.t) n[c.t]=(n[c.t]||0)+1; });
@@ -1448,7 +1451,8 @@ async function loadVote(){
   try{ const kk=c=>vKey(c.ru+c.t).replace(/[^a-zа-я0-9]/g,""), have=new Set(VCH.map(kk)); // одобренного дубля не показываем
     VCH=(await VoteAPI.extra()).filter(c=>!have.has(kk(c))).concat(VCH); }catch(e){}
   try{ vMine=(await VoteAPI.mine()).filter(id=>VCH.some(c=>c.id===id)); }catch(e){ console.warn(e); vMine=[]; }
-  VCH.forEach(c=>{ c._n=vNorm(c.ru+c.en+c.t); c._k=vKey((c.ru+" "+(c.en||"")+" "+c.t)).replace(/[^a-zа-я0-9]/g,""); c._w=vWords(c.ru+" "+(c.en||"")); c._j=[c.ru,c.en||""].map(x=>vKey(x).replace(/[^a-zа-я0-9]/g,"")).filter(Boolean); c._t=vWords(c.t); });
+  const hw=t=>String(t||"").split(/[^A-Za-zА-Яа-яЁё0-9]+/).map(vHead).filter(Boolean);
+  VCH.forEach(c=>{ c._s=vHead(c.ru); c._sw=hw(c.ru+" "+(c.en||"")); c._st=hw(c.t).concat(vHead(c.t)); c._n=vNorm(c.ru+c.en+c.t); c._k=vKey((c.ru+" "+(c.en||"")+" "+c.t)).replace(/[^a-zа-я0-9]/g,""); c._w=vWords(c.ru+" "+(c.en||"")); c._j=[c.ru,c.en||""].map(x=>vKey(x).replace(/[^a-zа-я0-9]/g,"")).filter(Boolean); c._t=vWords(c.t); });
   $("vGrid").innerHTML=VCH.map(c=>`<button class="vc" data-id="${c.id}">${vPic(c)}<span class="hrt">♥</span><div class="nm">${vEsc(c.ru)}</div><div class="an">${vEsc(c.t)}</div></button>`).join("");
   $("vGrid").querySelectorAll(".vc").forEach(b=>vCards.set(+b.dataset.id,b));
   if($("vSort").value!=="pop") vSortGrid();
