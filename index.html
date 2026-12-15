@@ -241,6 +241,32 @@ html:has(body.stolpmode){background:#0b0b0d}
 .board .r .n{width:18px}.board .r .nm{flex:1}
 .board .r .sc{font-size:20px}.board .r .sc small{font-size:12px;opacity:.7}
 #sEnd .answers div span.y{color:var(--green)}
+/* ГОЛОСОВАНИЕ */
+#vote .seg{margin-bottom:10px}
+#vSearch{width:100%;padding:11px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font:inherit;margin-bottom:10px}
+#vCount{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+#vCount b{color:var(--text)}
+#vSugBtn{background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0}
+#vSug{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:none}
+#vSug input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit;margin-bottom:8px}
+#vSug .row{display:flex;gap:8px}
+#vSugOk{color:var(--ok);font-size:14px;text-align:center;padding:4px 0;display:none}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vc{position:relative;background:var(--card);border-radius:12px;overflow:hidden;text-align:left;padding:0;border:2px solid transparent}
+.vc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--card2)}
+.vc .nm{padding:6px 7px 1px;font-size:12px;font-weight:700;line-height:1.2}
+.vc .an{padding:0 7px 7px;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .hrt{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#0008;display:grid;place-items:center;font-size:15px;color:#fff8}
+.vc.on{border-color:var(--accent)}
+.vc.on .hrt{background:var(--accent);color:#fff}
+.vtop{display:flex;flex-direction:column;gap:6px}
+.vtop .r{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:6px 12px 6px 6px}
+.vtop .r img{width:44px;height:58px;object-fit:cover;border-radius:8px;background:var(--card2)}
+.vtop .r .n{width:26px;text-align:center;font-weight:900;color:var(--muted)}
+.vtop .r:nth-child(-n+3) .n{color:var(--accent)}
+.vtop .r .t{flex:1;min-width:0}.vtop .r .t b{display:block;font-size:14px}.vtop .r .t small{color:var(--muted);font-size:12px}
+.vtop .r .c{font-weight:800}
+.vempty{color:var(--muted);text-align:center;padding:30px 0}
 </style>
 </head>
 <body>
@@ -249,6 +275,7 @@ html:has(body.stolpmode){background:#0b0b0d}
   <button class="tab on" data-s="king">Царь горы</button>
   <button class="tab" data-s="guess">Угадай</button>
   <button class="tab" data-s="quiz">Квиз</button>
+  <button class="tab" data-s="vote">Топ</button>
   <button class="tab gear" data-s="settings">⚙︎</button>
 </div>
 
@@ -392,6 +419,23 @@ html:has(body.stolpmode){background:#0b0b0d}
     <div class="row"><button class="btn ghost" id="sBack">К играм</button></div>
     <div class="answers" id="sAns" style="margin-top:14px"></div>
   </div>
+</section>
+
+<!-- ГОЛОСОВАНИЕ (?startapp=vote) -->
+<section class="screen" id="vote">
+  <div class="seg"><button class="on" id="vTabMy">Мой выбор</button><button id="vTabTop">Общий топ</button></div>
+  <div id="vMy">
+    <input id="vSearch" type="search" placeholder="Найти персонажа" autocomplete="off">
+    <div id="vCount"><span>Выбрано <b id="vN">0</b> из 10</span><button id="vSugBtn">Нет нужного?</button></div>
+    <div id="vSug">
+      <input id="vSugName" maxlength="60" placeholder="Персонаж">
+      <input id="vSugAnime" maxlength="80" placeholder="Из какого аниме">
+      <div class="row"><button class="btn ghost" id="vSugX">Отмена</button><button class="btn" id="vSugSend">Предложить</button></div>
+    </div>
+    <div id="vSugOk">Отправлено на проверку</div>
+    <div class="vgrid" id="vGrid"></div>
+  </div>
+  <div id="vTop" style="display:none"><div class="vtop" id="vList"></div></div>
 </section>
 
 <section class="screen" id="settings">
@@ -1253,6 +1297,66 @@ function celebrate(){
   })(t0);
 }
 
+// ================= ГОЛОСОВАНИЕ =================
+// Как «Избранное» на MyAnimeList: каждый отмечает до 10 любимых, топ = у кого больше отметок.
+// Прототип: голоса хранятся только на этом устройстве. Потом VoteAPI переключится на сервер (Supabase + проверка Телеграма).
+const V_MAX=10;
+const VoteAPI={
+  async mine(){ try{ return JSON.parse(localStorage.getItem("voteMine")||"[]"); }catch(e){ return []; } },
+  async save(ids){ try{ localStorage.setItem("voteMine",JSON.stringify(ids)); }catch(e){} },
+  async suggest(x){ try{ const q=JSON.parse(localStorage.getItem("voteSug")||"[]"); q.push({...x,at:Date.now()}); localStorage.setItem("voteSug",JSON.stringify(q)); }catch(e){} }, // на сервере: очередь на модерацию
+  async top(){ const m=await this.mine(); return m.map(id=>({id,n:1})); } // на сервере: счётчик по всем людям
+};
+let VCH=null, vMine=[];
+const vEsc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vNorm=t=>String(t).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]/g,"");
+async function loadVote(){
+  if(VCH) return;
+  try{ VCH=await (await fetch("vote.json",{cache:"no-cache"})).json(); }catch(e){ VCH=[]; }
+  vMine=(await VoteAPI.mine()).filter(id=>VCH.some(c=>c.id===id));
+  $("vGrid").innerHTML=VCH.map(c=>`<button class="vc" data-id="${c.id}"><img loading="lazy" src="${vEsc(c.img)}" alt=""><span class="hrt">♥</span><div class="nm">${vEsc(c.ru)}</div><div class="an">${vEsc(c.t)}</div></button>`).join("");
+  vPaint();
+}
+function vPaint(){
+  $("vN").textContent=vMine.length;
+  $("vGrid").querySelectorAll(".vc").forEach(b=>b.classList.toggle("on",vMine.includes(+b.dataset.id)));
+}
+$("vGrid").onclick=async e=>{
+  const b=e.target.closest(".vc"); if(!b) return;
+  const id=+b.dataset.id, i=vMine.indexOf(id);
+  if(i>=0) vMine.splice(i,1);
+  else if(vMine.length>=V_MAX){ haptic("error"); b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}],{duration:200}); return; }
+  else { vMine.push(id); haptic("success"); }
+  vPaint(); await VoteAPI.save(vMine);
+};
+$("vSearch").oninput=()=>{
+  const q=vNorm($("vSearch").value);
+  $("vGrid").querySelectorAll(".vc").forEach((b,k)=>{ const c=VCH[k]; b.style.display=!q||vNorm(c.ru+c.en+c.t).includes(q)?"":"none"; });
+};
+async function vShowTop(){
+  const rows=(await VoteAPI.top()).sort((a,b)=>b.n-a.n), by=Object.fromEntries(VCH.map(c=>[c.id,c]));
+  $("vList").innerHTML=rows.length?rows.map((r,k)=>{ const c=by[r.id]; return c?`<div class="r"><span class="n">${k+1}</span><img loading="lazy" src="${vEsc(c.img)}" alt=""><span class="t"><b>${vEsc(c.ru)}</b><small>${vEsc(c.t)}</small></span><span class="c">${r.n}</span></div>`:""; }).join(""):`<div class="vempty">Пока пусто</div>`;
+}
+const vSeg=top=>{
+  $("vTabMy").classList.toggle("on",!top); $("vTabTop").classList.toggle("on",top);
+  $("vMy").style.display=top?"none":"block"; $("vTop").style.display=top?"block":"none";
+  if(top) vShowTop();
+};
+$("vSugBtn").onclick=()=>{ const o=$("vSug").style.display==="block"; $("vSug").style.display=o?"none":"block"; $("vSugOk").style.display="none"; if(!o){ $("vSugName").value=$("vSearch").value; $("vSugName").focus(); } };
+$("vSugX").onclick=()=>{ $("vSug").style.display="none"; };
+$("vSugSend").onclick=async()=>{
+  const name=$("vSugName").value.trim(), anime=$("vSugAnime").value.trim();
+  if(name.length<2||anime.length<2){ haptic("error"); (name.length<2?$("vSugName"):$("vSugAnime")).focus(); return; }
+  await VoteAPI.suggest({name,anime});
+  $("vSugName").value=$("vSugAnime").value=""; $("vSug").style.display="none"; $("vSugOk").style.display="block"; haptic("success");
+};
+$("vTabMy").onclick=()=>vSeg(false); $("vTabTop").onclick=()=>vSeg(true);
+function openVote(){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.s==="vote"));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="vote"));
+  loadVote();
+}
+
 // ================= ВКЛАДКИ, TELEGRAM =================
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(R && $("gRun").style.display!=="none") $("gMenu").click(); // уход с вкладки = выход в меню
@@ -1267,6 +1371,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
     if($("gGrid").style.display==="block") $("gGridBack").click();
   }
   if(Q && t.dataset.s!=="quiz") $("qMenu").click();
+  if(t.dataset.s==="vote") loadVote();
   if(t.dataset.s==="quiz"){ loadQuiz(); if(same && $("qPick").style.display!=="block") $("qMenu").click(); }
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===t.dataset.s));
@@ -1288,7 +1393,8 @@ if(tg){
 }
 // Ссылка сразу на пул: t.me/anime_kurilka_bot/victorina?startapp=pool5 (или ?pool=5 на сайте)
 { const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("pool")||new URLSearchParams(location.search).get("app")||"";
-  if(/stolp/i.test(sp)) openStolp();
+  if(/^vote/i.test(sp)) openVote();
+  else if(/stolp/i.test(sp)) openStolp();
   else if(/^quiz/i.test(sp)) openQuiz(String(sp).split("_")[1]); // ?startapp=quiz или quiz_aot
   else { const n=+(String(sp).match(/\d+/)||[0])[0]; if(n>=1&&n<=SETS.length) startKing(n-1); } }
 </script>
