@@ -386,6 +386,8 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 #gList,#qList{grid-template-columns:1fr 1fr}
 :is(#gList,#qList) .setcard{position:relative;display:block;height:200px;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 34%,var(--tc,#4a4a52),#0d0d12 88%)}
 #gList .wide,#qList .setcard{grid-column:1/-1}
+#qList .cp small{white-space:nowrap}
+#qList .cp.long b{font-size:20px}
 .tpic{position:absolute;inset:0 0 48px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
 .tpic img{display:block;max-width:none;flex:none}
 .tpic.one img{height:200%;align-self:flex-start;margin-top:10px}
@@ -393,6 +395,7 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 .tpic.many img{height:92%;margin:0 -14px;filter:brightness(0) invert(1);position:relative;z-index:1}
 .tpic.many img:nth-child(even){filter:brightness(0) invert(.5);height:82%;z-index:0}
 .tpic.q img{height:92%;align-self:center}
+.tpic.q.pic img{height:100%}
 .cp{border:0}
 .setcard .cp b{font-size:24px;white-space:nowrap}
 .stage{background:radial-gradient(circle at 50% 42%,#4a4a52,#111114 78%)}
@@ -420,6 +423,8 @@ body:has(input:is([type=text],[type=search]):focus) .tabs{display:none}
 .screen:not(#stolp) .qflip.wrong .qback{box-shadow:inset 0 0 0 4px var(--accent)}
 .qback img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
 .qback .qa{left:4px;right:4px;bottom:4px}
+.qflip.noimg .qback img{display:none}
+.qflip.noimg .qback .qa{top:4px;display:flex;align-items:center;justify-content:center;background:none;font-size:34px}
 .set{background:none;border-top:2px solid #fff;padding:16px 0}
 /* топ: имя на картинке */
 #vBar{padding-top:8px;background:#000}
@@ -1567,22 +1572,41 @@ function loadQuiz(){
     .catch(()=>{ QDB=null; $("qList").innerHTML=`<p class="sub">Не загрузилось. Проверь интернет и открой вкладку ещё раз.</p>`; });
   return QDB;
 }
+// обложка тайтла: арт из игры (ch/…, th/…), ссылка или файл из img/quiz
+const qCover=c=>/^http/.test(c)?c:/^(ch|th)\//.test(c)?art(c):"img/quiz/"+c;
 function paintQuizList(db){
   $("qList").innerHTML=db.titles.map(t=>{
     const n=Math.min(10, db.questions.filter(q=>q.t===t.id).length);
-    return `<button class="setcard" data-id="${t.id}" style="--tc:hsl(210 45% 40%)"><div class="tpic q">${t.cover?`<img src="img/quiz/${t.cover}" alt="">`:""}</div>
-      <div class="cp"><b>${t.name}</b><small>${n} вопросов</small></div></button>`;
+    return `<button class="setcard" data-id="${t.id}" style="--tc:hsl(210 45% 40%)"><div class="tpic ${Array.isArray(t.cover)?"many":/^http/.test(t.cover)?"q pic":/^ch\//.test(t.cover)?"one":"q"}">${[].concat(t.cover||[]).map(c=>`<img src="${qCover(c)}" alt="" loading="lazy">`).join("")}</div>
+      <div class="cp${t.name.length>20?" long":""}"><b>${t.name}</b><small>${n} вопросов</small></div></button>`;
   }).join("");
   document.querySelectorAll("#qList .setcard").forEach(b=>b.onclick=()=>startQuiz(b.dataset.id));
+}
+// Случайные 10 из пула; пока не показаны все вопросы тайтла, уже сыгранные не повторяются
+const qSeen={};
+function qDeal(id,pool){
+  const n=Math.min(10,pool.length), seen=qSeen[id]||(qSeen[id]=new Set());
+  const fresh=shuffle(pool.filter(q=>!seen.has(q))), was=shuffle(pool.filter(q=>seen.has(q)));
+  const out=[...fresh,...was].slice(0,n);
+  if(fresh.length<=n) pool.forEach(q=>seen.delete(q));
+  out.forEach(q=>seen.add(q));
+  return shuffle(out);
+}
+// варианты: o — готовый порядок (числа по возрастанию), w — три неверных, иначе неверные берём из других ответов тайтла
+function qOptions(q){
+  if(q.o) return q.o;
+  const w=q.w||shuffle([...new Set(Q.all.map(x=>x.a))].filter(a=>a!==q.a)).slice(0,3);
+  return shuffle([q.a,...w]);
 }
 async function startQuiz(id){
   if(mOn&&mVol>0) quizMusic.play().catch(()=>{}); // прямо из нажатия: iPhone иначе не даст играть звук
   const db=await loadQuiz(); if(!db) return;
   const t=db.titles.find(x=>x.id===id); if(!t) return;
-  const qs=db.questions.filter(q=>q.t===id).slice(0,10);
+  const hard=qLevel==="hard"&&!t.pick; // pick — только варианты (правда/выдумка)
+  const all=db.questions.filter(q=>q.t===id), qs=qDeal(id, all.filter(q=>!hard||!q.e)); // e — вопрос только для лёгкого уровня
   qs.forEach(q=>{ if(q.img){ const i=new Image(); i.src="img/quiz/"+q.img; } }); // картинки заранее: они на обороте карточки
   if(Q) clearInterval(Q.timer);
-  Q={t, qs, i:0, pts:0, log:[], hard:qLevel==="hard"};
+  Q={t, qs, all, i:0, pts:0, log:[], hard};
   qView("qRun"); fitPlay("qRun",Q.hard); qShow();
 }
 function qShow(){
@@ -1590,12 +1614,12 @@ function qShow(){
   $("qNum").textContent=`${Q.i+1} из ${Q.qs.length}`; $("qPts").textContent=Q.pts;
   const card=$("qCard"); card.className="qflip instant"; void card.offsetWidth; card.className="qflip";
   $("qQ").textContent=q.q; $("qA").textContent=q.a;
-  $("qImg").removeAttribute("src"); if(q.img) $("qImg").src="img/quiz/"+q.img;
+  card.classList.toggle("noimg",!q.img); $("qImg").removeAttribute("src"); if(q.img) $("qImg").src="img/quiz/"+q.img;
   $("qNextRow").style.display="none";
   $("qOpts").style.display=Q.hard?"none":"grid"; $("qType").style.display=Q.hard?"block":"none";
   if(Q.hard){ $("qInp").value=""; $("qInp").className=""; document.querySelector("#qType .row").style.display="flex"; $("qInp").focus({preventScroll:true}); }
   else {
-    $("qOpts").innerHTML=[q.a,...q.w].sort(()=>Math.random()-.5).map(o=>`<button>${o}</button>`).join("");
+    $("qOpts").innerHTML=qOptions(q).map(o=>`<button>${o}</button>`).join("");
     $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>qAnswer(b.textContent===q.a, b));
   }
   Q.left=Q_SEC*10; $("qBar").style.width="100%"; $("qBar").style.background="#fff";
@@ -1621,7 +1645,13 @@ function qSound(ok){
 // сложный уровень: ответ + варианты из al, опечатки прощаются
 function qMatch(text,q){
   const s=norm(text); if(!s) return false;
-  return [q.a,...(q.al||[])].some(v=>{ v=norm(v); return lev(s,v)<=tol(v.length); });
+  const num=/\d/.test(s), flat=x=>x.replace(/ /g,"");
+  const dist=v=>{ v=norm(v); // числа — только точно, пробелы в них не важны
+    if(num||/\d/.test(v)) return flat(s)===flat(v)?0:99;
+    const d=lev(s,v); return d<=(q.o?Math.min(1,tol(v.length)):tol(v.length))?d:99; };
+  const best=Math.min(...[q.a,...(q.al||[])].map(dist)); if(best===99) return false;
+  const bad=(q.w||q.o||Q.all.map(x=>x.a)).filter(x=>x!==q.a); // вписал другой вариант, похожий на верный, — не засчитываем
+  return best===0 || best<Math.min(99,...bad.map(v=>lev(s,norm(v))));
 }
 function qAnswer(ok, btn, timeout){
   if(Q.answered===Q.i) return; Q.answered=Q.i; clearInterval(Q.timer);
@@ -1630,7 +1660,7 @@ function qAnswer(ok, btn, timeout){
     if(x.textContent===q.a) x.classList.add("y"); else if(x===btn) x.classList.add("n"); else x.classList.add("dim"); });
   else Q.doneAt=performance.now();
   if(ok) Q.pts++;
-  Q.log.push({a:q.a, ok});
+  Q.log.push({a:Q.t.pick?`${q.q} — ${q.a.toLowerCase()}`:q.a, ok});
   $("qPts").textContent=Q.pts;
   $("qCard").classList.add("done", ok?"right":"wrong");
   haptic(ok?"success":"error"); qSound(ok);
