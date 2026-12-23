@@ -1806,10 +1806,20 @@ function wDraw(){
   x.beginPath(); x.arc(0,0,r-8,0,7); x.strokeStyle="#fff"; x.lineWidth=14; x.stroke();
 }
 // звуки из медиатеки, слушаются общей кнопки звука
-const wBuf={}; let wAC=null;
+const wBuf={}, W_SND=["tick","go","hit","buff","debuff","task","sec1","sec2","end"]; let wAC=null, wPrep=false;
+const wGet=(n,k)=>fetch(`audio/wheel-${n}.m4a`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>wAC.decodeAudioData(b,ok,no)))
+  .catch(()=>k?new Promise(r=>setTimeout(r,250)).then(()=>wGet(n,k-1)):null); // сорвалось — ещё пара попыток
 function wSndLoad(){
-  try{ wAC=wAC||new (window.AudioContext||window.webkitAudioContext)(); if(wAC.state==="suspended") wAC.resume(); }catch(e){ return; }
-  ["tick","go","hit","buff","debuff","task","sec1","sec2","end"].forEach(n=>{ if(!wBuf[n]) wBuf[n]=fetch(`audio/wheel-${n}.m4a`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>wAC.decodeAudioData(b,ok,no))).then(b=>wBuf[n]=b).catch(()=>{ wBuf[n]=null; }); });
+  try{
+    if(navigator.audioSession) navigator.audioSession.type="playback"; // айфон: беззвучный режим глушит короткие звуки, музыку боёв — нет
+    wAC=wAC||new (window.AudioContext||window.webkitAudioContext)();
+  }catch(e){ return Promise.resolve(); }
+  return Promise.all(W_SND.map(n=>wBuf[n]||(wBuf[n]=wGet(n,2).then(b=>wBuf[n]=b))));
+}
+// по нажатию: разбудить звук и дождаться загрузки, но не дольше 1,2 с
+function wSndReady(){
+  const l=wSndLoad(), r=wAC&&wAC.state!=="running"?wAC.resume().catch(()=>{}):0;
+  return mOn&&mVol>0?Promise.race([Promise.all([l,r]),new Promise(ok=>setTimeout(ok,1200))]):Promise.resolve();
 }
 function wSnd(n,k,rate){ // k — громкость относительно ползунка
   const b=wBuf[n]; if(!mOn||mVol<=0||!wAC||!b||!b.duration) return;
@@ -1885,8 +1895,10 @@ function wRun(){
 }
 function wOver(){ clearInterval(W.timer); wLast=W.title?[]:W.cols; W.phase="over"; wSnd("end",2); haptic("warning"); wPaint(); }
 function wStop(){ if(W){ clearInterval(W.timer); cancelAnimationFrame(W.raf); wTkStop(); W=null; } }
-$("wGo").onclick=()=>{
-  wSndLoad();
+$("wGo").onclick=async()=>{
+  if(wPrep) return; const me=W;
+  wPrep=true; const ready=wSndReady(); if(W.phase!=="run") await ready; wPrep=false;
+  if(W!==me) return; // пока ждали звук, вышли в меню
   if(W.phase==="over"){ W=wRound(); wPaint(); wSpin(); }
   else if(W.phase==="idle"||W.phase==="more") wSpin();
   else if(W.phase==="ready") wRun();
