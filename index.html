@@ -490,7 +490,7 @@ body:has(.screen.on>.fit[style*="block"]) .tabs{display:none} /* иначе ме
 .fit #gMsg{order:-1;align-self:flex-start;min-height:26px;margin:0 0 -26px;padding:2px 10px;background:#000;z-index:2;font-size:13px;line-height:22px}
 .fit .sugg{top:auto;bottom:100%;margin:0;border-top:2px solid #fff;border-bottom:0}
 .fit #gMsg:empty{display:none}
-/* ===== КОЛЕСО (#wheel): цвет волос, бафы и дебафы, минута на имена. Ответы не проверяем: играют люди ===== */
+/* ===== КОЛЕСО (#wheel): цвет волос, бафы и дебафы, дуэль на двух таймерах. Ответы не проверяем: играют люди ===== */
 body.wheelmode{--wt:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));max-width:none;padding:calc(10px + var(--wt)) 16px calc(14px + env(safe-area-inset-bottom))!important}
 #wFull svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;display:block;margin:auto}
 body.wheelmode .tabs{display:none}
@@ -499,51 +499,51 @@ body.wheelmode .tabs{display:none}
   background:conic-gradient(from -18deg,#d62828 0 36deg,#e6e9ee 0 72deg,#3f86e0 0 108deg,#ff7eb6 0 144deg,#8e5cd9 0 180deg,#151515 0 216deg,#3cb371 0 252deg,#f2cf5b 0 288deg,#7a4a2a 0 324deg,#e8772e 0)}
 #wPlay{height:calc(100vh - 24px);height:calc(100dvh - 24px - var(--wt) - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:1500px;margin:0 auto;overflow:hidden} /* hidden: углы повёрнутого колеса иначе дают прокрутку вбок */
 #wPlay .topline{flex:none}
-#wBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
-#wStage{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
-#wDisc{position:relative;width:min(100cqw,100cqh - 16px);aspect-ratio:1;margin-top:16px}
+#wBody{flex:1;min-height:0;display:grid;gap:10px;grid-template:"mid mid" minmax(0,1fr) "a b" min(190px,29vh) "go go" 54px / 1fr 1fr}
+#wStage{grid-area:mid;min-height:0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
+#wDisc{position:relative;width:min(100cqw,100cqh - 16px);aspect-ratio:1;margin-top:16px;transition:opacity .2s}
 #wRot,#wRot canvas{position:absolute;inset:0;width:100%;height:100%}
 #wRot{will-change:transform}
-#wLb{transition:opacity .2s} /* надписи отдельным слоем: центр раздвигается под таймер — они уходят, чтобы не обрезались */
-#wPlay:is(.run,.over) #wLb{opacity:0}
 #wPtr{position:absolute;left:50%;top:-16px;width:44px;height:46px;margin-left:-22px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);z-index:3}
 #wPtr::after{content:"";position:absolute;inset:4px 8px 11px;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%)}
-#wHub{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#000;border:4px solid #fff;display:grid;place-items:center;z-index:2;transition:width .3s;font:400 1px/1 var(--brush)}
-#wHub b{font-weight:400;font-size:0}
-#wPlay.run #wHub,#wPlay.over #wHub{width:62%}
-#wPlay.run #wHub b{font-size:min(30cqw,30cqh)}
-#wPlay.over #wHub b{font-size:min(15cqw,15cqh)}
-#wPlay.last #wHub{background:var(--accent)}
-#wInfo{flex:none;width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:10px}
-#wText{height:178px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
-#wCols{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#wCols span{padding:9px 18px 8px;border:2px solid #fff;font:400 38px/1 var(--brush);color:#fff;-webkit-text-stroke:.16em #000;paint-order:stroke fill;stroke-linejoin:round}
-#wCols.two span{font-size:23px;padding:8px 10px 7px}
-#wCols.ttl span{font-size:30px;background:#000}
-#wMods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-#wMods span{padding:5px 12px;font-weight:700;font-size:16px;color:#fff;background:var(--k)}
-#wTask{font-size:19px;font-weight:700;line-height:1.25}
-#wText>:empty{display:none}
-#wPlay .btn{width:100%;font-size:18px}
+#wHub{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#000;border:4px solid #fff;z-index:2}
+/* выпавший цвет и выбор цвета — поверх колеса */
+#wPlay:is(.got,.pick) #wDisc{opacity:.28}
+#wCols,#wPick{position:absolute;inset:0;z-index:4;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px}
+#wCols:empty,#wPick:empty,#wPlay.pick #wCols{display:none}
+#wCols span{padding:.3em .55em .26em;border:2px solid #fff;font:400 min(13cqw,34cqh,120px)/1 var(--brush);color:#fff;-webkit-text-stroke:.16em #000;paint-order:stroke fill;stroke-linejoin:round}
+#wCols.two span{font-size:min(10cqw,24cqh,90px)}
+#wPick button{width:min(17cqw,40cqh);aspect-ratio:1;border:3px solid #fff}
+#wPick button:disabled{opacity:.2}
+.wp{min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;background:#000;border:3px solid #4a4a4a;color:#fff;overflow:hidden;touch-action:manipulation;container-type:size}
+#wP0{grid-area:a} #wP1{grid-area:b}
+.wp .nm{font-size:15px;font-weight:700}
+.wp .sc{position:absolute;right:0;top:0;min-width:1.7em;padding:.2em .4em;background:#fff;color:#000;font-size:20px;font-weight:800;text-align:center}
+.wp .tm{font:400 min(58cqw,36cqh)/1 var(--brush)}
+#wPlay.run .wp .tm{font-size:min(80cqw,56cqh)}
+.wp .md:empty{display:none}
+.wp .md{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.wp .md span{padding:3px 9px;font-weight:700;font-size:14px;line-height:1.2;color:#fff;background:var(--k);animation:wpop .35s}
+@keyframes wpop{from{transform:scale(2.2);opacity:0}}
+.wp.act{border-color:#fff}
+#wPlay:not(.run):not(.over) .wp:not(.act){opacity:.55}
+#wPlay.run .wp{opacity:1;color:#777}
+#wPlay.run .wp.act{background:#fff;color:#000}
+#wPlay.run .wp.act .sc{background:#000;color:#fff}
+#wPlay.run .wp.act.last{background:var(--accent);color:#fff}
+#wPlay.over .wp.win{background:#14a44d;border-color:#fff;color:#fff}
+#wPlay.over .wp:not(.win){color:#777}
+#wPlay .btn{grid-area:go;width:100%;height:100%;min-height:0;margin:0;padding:0!important;display:grid;place-items:center;line-height:1;font-size:18px}
 #wPlay .btn:disabled{opacity:.45}
-/* горизонтальный экран (телефон на боку, телевизор, выпуск): колесо слева на всю высоту, остальное справа */
+/* горизонтальный экран (телефон на боку, телевизор, выпуск): игроки по бокам, колесо в центре */
 @media (min-aspect-ratio:5/4){
   body.wheelmode{padding:8px max(16px,env(safe-area-inset-right),var(--tg-safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left),var(--tg-safe-area-inset-left,0px))!important}
-  #wPlay{height:calc(100vh - 16px);height:calc(100dvh - 16px);position:relative;max-width:none}
-  #wPlay .topline{position:absolute;left:0;right:0;top:var(--tg-content-safe-area-inset-top,0px);z-index:5;pointer-events:none}
-  #wPlay .topline>*{pointer-events:auto}
-  #wBody{flex-direction:row;gap:4vw}
-  #wStage{height:100%;flex:1.25 1 0}
-  #wDisc{width:min(100cqw,100cqh - 14px);margin-top:14px}
-  #wPtr{top:-14px;width:max(30px,6vh);height:max(32px,6.3vh);margin-left:calc(max(30px,6vh)/-2)}
-  #wInfo{flex:1 1 0;min-width:0;max-width:none;gap:3vh;padding-top:var(--tg-content-safe-area-inset-top,0px)}
-  #wText{height:auto;min-height:50vh;gap:2.6vh}
-  #wCols span{font-size:min(5vw,14vh,84px);padding:.3em .6em .26em}
-  #wCols.two span{font-size:min(3.1vw,10vh,64px);padding:.3em .4em .26em}
-  #wCols.ttl span{font-size:min(3.6vw,11vh,64px)}
-  #wMods span{font-size:min(2.1vw,5.4vh,32px);padding:.25em .7em}
-  #wTask{font-size:min(2.5vw,6.4vh,40px)}
-  #wPlay .btn{font-size:clamp(17px,3.4vh,38px);max-width:max(420px,30vw);padding:clamp(11px,2.4vh,28px) 13px}
+  #wPlay{height:calc(100vh - 16px);height:calc(100dvh - 16px);max-width:none}
+  #wPlay .topline{margin:var(--tg-content-safe-area-inset-top,0px) 0 6px}
+  #wBody{gap:1.6vh 2vw;grid-template:"a mid b" minmax(0,1fr) "a go b" clamp(42px,9vh,96px) / minmax(0,1fr) minmax(0,max(36vw,min(80vh,50vw))) minmax(0,1fr)}
+  #wPlay .btn{font-size:clamp(17px,3.4vh,38px)}
+  .wp .nm{font-size:clamp(14px,3vh,34px)} .wp .sc{font-size:clamp(20px,6vh,64px)} .wp .md span{font-size:clamp(12px,2.8vh,30px)}
+  .wp{gap:2vh}
 }
 </style>
 </head>
@@ -715,11 +715,9 @@ body.wheelmode .tabs{display:none}
   <div id="wPlay" style="display:none">
     <div class="topline"><button class="back" id="wMenu">← Меню</button><div class="music"><button id="wFull" aria-label="Во весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button><button id="wToggle" aria-label="Звук">🔊</button></div></div>
     <div id="wBody">
-      <div id="wStage"><div id="wDisc"><div id="wPtr"></div><div id="wRot"><canvas id="wCv"></canvas><canvas id="wLb"></canvas></div><div id="wHub"><b></b></div></div></div>
-      <div id="wInfo">
-        <div id="wText" aria-live="polite"><div id="wCols"></div><div id="wMods"></div><div id="wTask"></div></div>
-        <button class="btn" id="wGo">Крутить</button>
-      </div>
+      <div id="wStage"><div id="wDisc"><div id="wPtr"></div><div id="wRot"><canvas id="wCv"></canvas><canvas id="wLb"></canvas></div><div id="wHub"></div></div><div id="wCols" aria-live="polite"></div><div id="wPick"></div></div>
+      <button class="wp" id="wP0"></button><button class="wp" id="wP1"></button>
+      <button class="btn" id="wGo">Крутить</button>
     </div>
   </div>
 </section>
@@ -1772,22 +1770,20 @@ function openQuiz(id){
 }
 
 // ================= КОЛЕСО =================
-// Крутишь, пока не выпадет цвет волос; баф/дебаф меняет раунд. Потом минута: люди сами называют персонажей, игра ничего не проверяет.
-const W_SEC=60, W_EASE=3.4, W_GRIP=2.8; // секунды раунда; плавность торможения колеса; насколько штырёк держит колесо в конце (1 — не держит)
+// Дуэль до двух побед. Крутят по очереди, выпавшее (цвет волос, бафы, дебафы) — общее на двоих. Потом два таймера, как шахматные часы:
+// назвал персонажа — нажал свою половину, время пошло у соперника. Кончилось время — раунд проигран. Ответы игра не проверяет.
+const W_SEC=30, W_WINS=2, W_EASE=3.4, W_GRIP=2.8; // секунды каждому; побед до конца матча; плавность торможения колеса; насколько штырёк держит колесо в конце (1 — не держит)
 const W_COLORS=[["Чёрные","#151515"],["Белые","#e6e9ee"],["Блонд","#f2cf5b"],["Рыжие","#e8772e"],["Красные","#d62828"],["Розовые","#ff7eb6"],["Фиолетовые","#8e5cd9"],["Синие","#3f86e0"],["Зелёные","#3cb371"],["Каштановые","#7a4a2a"]];
-// Новый баф или дебаф = строка здесь. k: buff | debuff | task; sec — прибавка ко времени, need — сколько цветов, task — случайное задание
+// Новый баф или дебаф = строка здесь. k: buff | debuff | both (цвет рамки); sec — ко времени обоих, need — сколько цветов, pick — цвет на двоих выбирает тот, кто крутил
 const W_MODS=[
-  {n:"+15 секунд", k:"buff", sec:15},
-  {n:"Два цвета", k:"buff", need:2},
-  {n:"−10 секунд", k:"debuff", sec:-10},
-  {n:"Задание", k:"task", task:true},
-  {n:"Одно аниме", k:"title", title:true}, // вместо цвета: игрок сам выбирает аниме, а цвета выходят по одному всю минуту
+  {n:"+10 секунд", k:"buff", sec:10},
+  {n:"Два цвета", k:"both", need:2},
+  {n:"−5 секунд", k:"debuff", sec:-5},
+  {n:"Свой цвет", k:"buff", pick:true},
 ];
-const W_KIND={buff:"#14a44d", debuff:"#d60010", task:"#6b6b6b", title:"#fff"};
-const W_TASKS=["Имя на согласную","Имя на гласную","Имя короче 5 букв","Имя длиннее 6 букв","Только девушки","Только парни","Только не главные герои","Только в очках, шапке или маске","Только с оружием","Не больше одного из каждого аниме","Только аниме старше 2010 года","К каждому назови аниме","Имя на последнюю букву предыдущего"];
-const W_NOTITLE=["Не больше одного из каждого аниме","Только аниме старше 2010 года","К каждому назови аниме"]; // с «Одним аниме» не имеют смысла
-let W=null, wRot=0, wLast=[], wItems=null, wTaskDeck=[];
-const wRound=()=>({phase:"idle",cols:[],mods:[],need:1,sec:W_SEC,task:"",title:false,deck:[],timer:0,raf:0});
+const W_KIND={buff:"#14a44d", debuff:"#d60010", both:"#6b6b6b"};
+let W=null, wRot=0, wLast=[], wItems=null, wScore=[0,0], wTurn=0; // wTurn — кто крутит
+const wRound=()=>({phase:"idle",cols:[],mods:[],need:1,sec:[W_SEC,W_SEC],cur:wTurn,win:-1,timer:0,raf:0});
 // синий и жёлтый никогда не рядом: ни на колесе, ни парой в «Двух цветах»
 const wFlag=(a,b)=>["Блонд","Синие"].includes(a)&&["Блонд","Синие"].includes(b)&&a!==b;
 function wLayout(){ // бафы и дебафы равномерно между цветами
@@ -1805,7 +1801,7 @@ function wDraw(){
     x.fillStyle=it.m?"#000":col; x.fill();
     if(it.m){ x.save(); x.clip(); x.strokeStyle=col; x.lineWidth=52; x.stroke(); x.restore(); }
     x.beginPath(); x.moveTo(0,0); x.arc(0,0,r-14,a,a+seg); x.closePath(); x.strokeStyle="#fff"; x.lineWidth=5; x.stroke();
-    if(!it.m) return; // цвета без подписи, подписаны только бафы, дебафы и задание
+    if(!it.m) return; // цвета без подписи, подписаны только бафы и дебафы
     y.save(); y.rotate(a+seg/2); y.textAlign="right"; y.textBaseline="middle"; y.fillStyle="#fff"; y.strokeStyle="#000"; y.lineWidth=13; y.lineJoin="round"; // все надписи белые в чёрной обводке
     y.font='76px Kurilka, sans-serif'; const w=y.measureText(it.n).width, max=r*.62; if(w>max) y.font=`${76*max/w}px Kurilka, sans-serif`;
     y.strokeText(it.n,r-58,4); y.fillText(it.n,r-58,4); y.restore();
@@ -1845,19 +1841,27 @@ function wTicks(times){
 }
 const wTap=()=>{ try{ tg&&tg.HapticFeedback.selectionChanged(); }catch(e){} };
 function wPaint(){
-  const p=$("wPlay"), ph=W.phase;
-  p.classList.toggle("run",ph==="run"); p.classList.toggle("over",ph==="over"); if(ph!=="run") p.classList.remove("last");
-  $("wCols").className=W.title&&!W.cols.length?"ttl":W.cols.length>1?"two":"";
-  $("wCols").innerHTML=W.title&&!W.cols.length?"<span>Выбери одно аниме</span>":W.cols.map(c=>`<span style="background:${c.c}">${c.n}</span>`).join("");
-  $("wMods").innerHTML=W.mods.filter(m=>!m.task&&!(m.title&&!W.cols.length)).map(m=>`<span style="--k:${m.title?"#6b6b6b":W_KIND[m.k]}">${m.n}</span>`).join("");
-  $("wTask").textContent=W.task;
-  $("wHub").firstElementChild.textContent=ph==="over"?"Время!":ph==="run"?W.left:"";
-  $("wGo").disabled=ph==="spin";
-  $("wGo").textContent={idle:"Крутить",spin:"Крутить",more:"Крутить дальше",ready:`Старт · ${W.sec} сек`,run:W.title?"Дальше →":"Стоп",over:"Новый раунд"}[ph];
+  const p=$("wPlay"), ph=W.phase, champ=wScore.indexOf(W_WINS), md=ph==="run"||ph==="over"?[]:W.mods.filter(m=>!m.pick);
+  for(const c of ["run","over","pick"]) p.classList.toggle(c,ph===c);
+  p.classList.toggle("got",W.cols.length>0&&ph!=="spin");
+  $("wCols").className=W.cols.length>1?"two":"";
+  $("wCols").innerHTML=ph==="spin"?"":W.cols.map(c=>`<span style="background:${c.c}">${c.n}</span>`).join("");
+  $("wPick").innerHTML=ph!=="pick"?"":W_COLORS.map(([n,c])=>`<button data-n="${n}" aria-label="${n}" style="background:${c}"${W.cols.some(x=>x.n===n||wFlag(x.n,n))?" disabled":""}></button>`).join("");
+  [0,1].forEach(i=>{ const e=$("wP"+i);
+    e.classList.toggle("act",ph!=="over"&&i===W.cur); e.classList.toggle("win",i===W.win); e.classList.toggle("last",ph==="run"&&wLeft(i)<=10);
+    if(!e.firstChild) e.innerHTML='<span class="nm"></span><span class="sc"></span><span class="tm"></span><span class="md"></span>';
+    const [nm,sc,tm,mb]=e.children;
+    nm.textContent=ph==="over"?(i===champ?"Победитель":i===W.win?"Раунд твой":"Время вышло"):ph==="run"?(i===W.cur?"Назвал — жми":"Ждёт"):i===W.cur?(ph==="ready"?"Начинает":ph==="pick"?"Выбирает":"Крутит"):"Соперник";
+    sc.textContent=wScore[i]; tm.textContent=wLeft(i);
+    while(mb.children.length>md.length) mb.lastChild.remove(); md.slice(mb.children.length).forEach(m=>{ const b=document.createElement("span"); b.style.setProperty("--k",W_KIND[m.k]); b.textContent=m.n; mb.append(b); });
+  });
+  $("wGo").disabled=ph==="spin"||ph==="pick";
+  $("wGo").textContent={idle:"Крутить",spin:"Крутить",more:"Крутить ещё",pick:"Выбери цвет",ready:"Старт",run:"Стоп",over:champ<0?"Следующий раунд":"Новая игра"}[ph];
 }
+const wLeft=i=>Math.max(0,Math.ceil(W.sec[i]-(W.phase==="run"&&i===W.cur?(Date.now()-W.t0)/1000:0)));
 function wSpin(){
   // уже выпавшее в этом раунде и цвета прошлого раунда не повторяются
-  const ok=wItems.map((it,i)=>i).filter(i=>{ const it=wItems[i]; return it.m?!W.mods.includes(it.m)&&!(it.m.title&&W.need>1):!W.cols.includes(it)&&!wLast.includes(it)&&!W.cols.some(c=>wFlag(c.n,it.n)); });
+  const ok=wItems.map((it,i)=>i).filter(i=>{ const it=wItems[i]; return it.m?!W.mods.includes(it.m):!W.cols.includes(it)&&!wLast.includes(it)&&!W.cols.some(c=>wFlag(c.n,it.n)); });
   const i=ok[Math.random()*ok.length|0], n=wItems.length, seg=360/n, me=W;
   const from=wRot, stop=(n-1-i+1-Math.pow(1-(.18+Math.random()*.6),1/W_GRIP))*seg, to=from-from%360+360*6+stop, dur=5200, t0=performance.now();
   W.phase="spin"; wPaint(); wSnd("go",2); const times=wTimes(from,to,seg,dur); wTicks(times);
@@ -1874,50 +1878,51 @@ function wSpin(){
   W.raf=requestAnimationFrame(step);
 }
 function wLand(it){
-  wRot%=360; const snd=it.m&&!it.m.title?it.m.k:"hit"; wSnd(snd,1.8,{hit:.6,buff:.75,task:.75}[snd]); // тон ниже (просьба Руслана) haptic(it.m&&it.m.k==="debuff"?"error":"success");
-  if(it.m){ const m=it.m; W.mods.push(m); W.sec=Math.max(5,W.sec+(m.sec||0)); W.need=Math.max(W.need,m.need||1);
-    if(m.task){ if(!wTaskDeck.length) wTaskDeck=shuffle(W_TASKS); W.task=wTaskDeck.pop(); } }
-  else W.cols.push(it);
-  if(it.m&&it.m.title){
-    W.title=true;
-    if(W_NOTITLE.includes(W.task)) W.task=shuffle(W_TASKS.filter(t=>!W_NOTITLE.includes(t)))[0];
-  }
-  W.phase=W.title||W.cols.length>=W.need?"ready":"more"; wPaint();
+  wRot%=360; const m=it.m, snd=m?(m.k==="both"?"task":m.k):"hit";
+  wSnd(snd,1.8,{hit:.6,buff:.75,task:.75}[snd]); // тон ниже (просьба Руслана)
+  haptic(m&&m.k==="debuff"?"error":"success");
+  if(m){ W.mods.push(m); W.sec=W.sec.map(x=>x+(m.sec||0)); W.need=Math.max(W.need,m.need||1); } else W.cols.push(it);
+  W.phase=m&&m.pick?"pick":W.cols.length>=W.need?"ready":"more"; wPaint();
 }
-// «Одно аниме»: следующий цвет; все десять по кругу, один и тот же подряд не выходит
-function wNext(){
-  const prev=W.cols[0]; if(!W.deck.length){ W.deck=shuffle(wItems.filter(it=>!it.m)); if(W.deck[W.deck.length-1]===prev) W.deck.unshift(W.deck.pop()); }
-  W.cols=[W.deck.pop()];
-}
+$("wPick").onclick=e=>{ const b=e.target.closest("button"); if(!b||b.disabled||!W||W.phase!=="pick") return;
+  W.cols.push(wItems.find(x=>x.n===b.dataset.n)); W.phase=W.cols.length>=W.need?"ready":"more"; wSnd("hit",1.8,.6); wTap(); wPaint(); };
 function wRun(){
-  if(W.title) wNext();
-  W.phase="run"; W.left=W.sec; const end=Date.now()+W.sec*1000; wPaint(); wSnd("go",2);
+  W.phase="run"; W.t0=Date.now(); wPaint(); wSnd("go",2); let shown=wLeft(W.cur), who=W.cur;
   W.timer=setInterval(()=>{
-    const l=Math.max(0,Math.ceil((end-Date.now())/1000)); if(l===W.left) return;
-    W.left=l; if(l<=0){ wOver(); return; }
-    $("wHub").firstElementChild.textContent=l;
-    wSnd(l%2?"sec1":"sec2",l<=10?2.6:.7); // часы с маятником: тихо, последние 10 секунд громко
-    if(l<=10){ $("wPlay").classList.add("last"); wTap(); }
-  },100);
+    if(W.sec[W.cur]*1000<=Date.now()-W.t0){ wOver(); return; }
+    const l=wLeft(W.cur); if(l===shown&&who===W.cur) return;
+    const same=who===W.cur; shown=l; who=W.cur; $("wP"+who).children[2].textContent=l; $("wP"+who).classList.toggle("last",l<=10);
+    if(same){ wSnd(l%2?"sec1":"sec2",l<=10?2.6:.7); if(l<=10) wTap(); } // часы: тихо, последние 10 секунд громко
+  },50);
 }
-function wOver(){ clearInterval(W.timer); wLast=W.title?[]:W.cols; W.phase="over"; wSnd("end",2); haptic("warning"); wPaint(); }
+// назвал — ход сопернику
+function wPass(){
+  const left=W.sec[W.cur]-(Date.now()-W.t0)/1000; if(left<=0){ wOver(); return; }
+  W.moved=true; W.sec[W.cur]=left; W.cur=1-W.cur; W.t0=Date.now(); wSnd("tick",2.4,.8); wTap(); wPaint();
+}
+// половины — часы: в дуэли назвал и нажал свою, время пошло у соперника. Крутит и начинает отдельная кнопка
+$("wGo").onclick=()=>{ if(W&&W.phase==="run") wQuit(); else wAct(); };
+// «Стоп» посреди дуэли: игра закончена, раунд никому, счёт с нуля. Двойное нажатие на «Старт» не считается
+function wQuit(){ if(!W.moved&&Date.now()-W.t0<700) return; wStop(); wLast=[]; wScore=[0,0]; W=wRound(); wTap(); wPaint(); }
+[0,1].forEach(i=>$("wP"+i).onclick=()=>{ if(W&&W.phase==="run"&&i===W.cur) wPass(); });
+function wOver(){ clearInterval(W.timer); wLast=W.cols; W.sec[W.cur]=0; W.win=1-W.cur; wScore[W.win]++; wTurn=1-wTurn; W.phase="over"; W.t0=Date.now(); wSnd("end",2); haptic("warning"); wPaint(); }
 function wStop(){ if(W){ clearInterval(W.timer); cancelAnimationFrame(W.raf); wTkStop(); W=null; } }
-$("wGo").onclick=async()=>{
-  if(wPrep) return; const me=W;
-  wPrep=true; const ready=wSndReady(); if(W.phase!=="run") await ready; wPrep=false;
+async function wAct(){
+  if(wPrep||!W) return; const me=W, ph=W.phase, ago=Date.now()-W.t0;
+  if(ph==="run"){ if(ago>400||W.moved) wPass(); return; } // пробел; двойное нажатие на «Старт» ход не отдаёт
+  if(ph==="spin"||ph==="pick"||(ph==="over"&&ago<900)) return; // жал в последнюю секунду — итог раунда не проскочит
+  wPrep=true; await wSndReady(); wPrep=false;
   if(W!==me) return; // пока ждали звук, вышли в меню
-  if(W.phase==="over"){ W=wRound(); wPaint(); wSpin(); }
-  else if(W.phase==="idle"||W.phase==="more") wSpin();
-  else if(W.phase==="ready") wRun();
-  else if(W.phase==="run"){ if(W.title){ wNext(); wSnd("go",2); wTap(); wPaint(); } else wOver(); }
-};
-document.addEventListener("keydown",e=>{ if(W && !e.repeat && (e.code==="Space"||e.key==="Enter")){ e.preventDefault(); if(!$("wGo").disabled) $("wGo").click(); } });
+  if(ph==="over"){ if(wScore.includes(W_WINS)) wScore=[0,0]; W=wRound(); }
+  if(ph==="ready") wRun(); else { wPaint(); wSpin(); }
+}
+document.addEventListener("keydown",e=>{ if(W && !e.repeat && (e.code==="Space"||e.key==="Enter")){ e.preventDefault(); wAct(); } });
 function openWheel(){
   if(R && $("gRun").style.display!=="none") $("gMenu").click();
   document.body.classList.add("wheelmode");
   document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="wheel"));
   $("wPlay").style.display=""; $("wPlay").style.display="flex"; window.scrollTo(0,0);
-  wStop(); wSndLoad(); W=wRound(); wLast=[]; wItems=wLayout(); wDraw(); wPaint(); musicSync();
+  wStop(); wSndLoad(); wScore=[0,0]; wTurn=Math.random()*2|0; W=wRound(); wLast=[]; wItems=wLayout(); wDraw(); wPaint(); musicSync();
   document.fonts.load("76px Kurilka","Рыжие").then(()=>{ if(W) wDraw(); }).catch(()=>{});
 }
 // во весь экран: в Телеграме — его режим (с версии 8.0), в браузере — обычный; где нельзя, кнопки нет
