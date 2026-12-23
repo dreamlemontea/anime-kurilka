@@ -496,7 +496,7 @@ body.wheelmode .tabs{display:none}
 .wtile{position:absolute;inset:0 0 48px;overflow:hidden}
 .wtile::before{content:"";position:absolute;left:50%;top:18px;width:300px;height:300px;margin-left:-150px;border-radius:50%;border:4px solid #fff;
   background:conic-gradient(from -18deg,#d62828 0 36deg,#e6e9ee 0 72deg,#3f86e0 0 108deg,#ff7eb6 0 144deg,#8e5cd9 0 180deg,#151515 0 216deg,#3cb371 0 252deg,#f2cf5b 0 288deg,#7a4a2a 0 324deg,#e8772e 0)}
-#wPlay{height:calc(100vh - 24px);height:calc(100dvh - 24px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:1500px;margin:0 auto}
+#wPlay{height:calc(100vh - 24px);height:calc(100dvh - 24px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:1500px;margin:0 auto;overflow:hidden} /* hidden: углы повёрнутого колеса иначе дают прокрутку вбок */
 #wPlay .topline{flex:none}
 #wBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
 #wStage{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
