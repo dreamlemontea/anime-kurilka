@@ -490,6 +490,54 @@ body:has(.screen.on>.fit[style*="block"]) .tabs{display:none} /* иначе ме
 .fit #gMsg{order:-1;align-self:flex-start;min-height:26px;margin:0 0 -26px;padding:2px 10px;background:#000;z-index:2;font-size:13px;line-height:22px}
 .fit .sugg{top:auto;bottom:100%;margin:0;border-top:2px solid #fff;border-bottom:0}
 .fit #gMsg:empty{display:none}
+/* ===== КОЛЕСО (#wheel): цвет волос, бафы и дебафы, минута на имена. Ответы не проверяем: играют люди ===== */
+body.wheelmode{max-width:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom))!important}
+body.wheelmode .tabs{display:none}
+.wtile{position:absolute;inset:0 0 48px;overflow:hidden}
+.wtile::before{content:"";position:absolute;left:50%;top:18px;width:300px;height:300px;margin-left:-150px;border-radius:50%;border:4px solid #fff;
+  background:conic-gradient(from -18deg,#d62828 0 36deg,#e6e9ee 0 72deg,#3f86e0 0 108deg,#ff7eb6 0 144deg,#8e5cd9 0 180deg,#151515 0 216deg,#3cb371 0 252deg,#f2cf5b 0 288deg,#7a4a2a 0 324deg,#e8772e 0)}
+#wPlay{height:calc(100vh - 24px);height:calc(100dvh - 24px - env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:1500px;margin:0 auto}
+#wPlay .topline{flex:none}
+#wBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+#wStage{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+#wDisc{position:relative;width:min(100cqw,100cqh - 16px);aspect-ratio:1;margin-top:16px}
+#wRot,#wRot canvas{position:absolute;inset:0;width:100%;height:100%}
+#wRot{will-change:transform}
+#wLb{transition:opacity .2s} /* надписи отдельным слоем: центр раздвигается под таймер — они уходят, чтобы не обрезались */
+#wPlay:is(.run,.over) #wLb{opacity:0}
+#wPtr{position:absolute;left:50%;top:-16px;width:44px;height:46px;margin-left:-22px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);z-index:3}
+#wPtr::after{content:"";position:absolute;inset:4px 8px 11px;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%)}
+#wHub{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#000;border:4px solid #fff;display:grid;place-items:center;z-index:2;transition:width .3s;font:400 1px/1 var(--brush)}
+#wHub b{font-weight:400;font-size:0}
+#wPlay.run #wHub,#wPlay.over #wHub{width:62%}
+#wPlay.run #wHub b{font-size:min(30cqw,30cqh)}
+#wPlay.over #wHub b{font-size:min(15cqw,15cqh)}
+#wPlay.last #wHub{background:var(--accent)}
+#wInfo{flex:none;width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#wText{height:178px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+#wCols{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#wCols span{padding:9px 18px 8px;border:2px solid #fff;font:400 38px/1 var(--brush);color:#fff;-webkit-text-stroke:.16em #000;paint-order:stroke fill;stroke-linejoin:round}
+#wCols.two span{font-size:23px;padding:8px 10px 7px}
+#wCols.ttl span{font-size:30px;background:#000}
+#wMods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#wMods span{padding:5px 12px;font-weight:700;font-size:16px;color:#fff;background:var(--k)}
+#wTask{font-size:19px;font-weight:700;line-height:1.25}
+#wText>:empty{display:none}
+#wPlay .btn{width:100%;font-size:18px}
+#wPlay .btn:disabled{opacity:.45}
+/* большой экран (выпуск, телевизор): колесо слева, всё остальное крупно справа */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  #wBody{flex-direction:row;gap:4vw}
+  #wStage{height:100%;flex:1.25 1 0}
+  #wInfo{flex:1 1 0;gap:4vh}
+  #wText{height:auto;min-height:46vh;gap:3vh}
+  #wCols span{font-size:min(5vw,84px);padding:14px 28px 12px}
+  #wCols.two span{font-size:min(4vw,64px)}
+  #wCols.ttl span{font-size:min(4vw,64px)}
+  #wMods span{font-size:min(2vw,32px);padding:8px 20px}
+  #wTask{font-size:min(2.5vw,40px)}
+  #wPlay .btn{font-size:24px;max-width:420px}
+}
 </style>
 </head>
 <body>
@@ -652,6 +700,20 @@ body:has(.screen.on>.fit[style*="block"]) .tabs{display:none} /* иначе ме
     <div class="row"><button class="btn" id="sAgain">Ещё раз</button><button class="btn ghost" id="sShare">Поделиться</button></div>
     <div class="row"><button class="btn ghost" id="sBack">К играм</button></div>
     <div class="answers" id="sAns" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- КОЛЕСО (ссылка ?startapp=wheel): цвет волос, бафы, дебафы -->
+<section class="screen" id="wheel">
+  <div id="wPlay" style="display:none">
+    <div class="topline"><button class="back" id="wMenu">← Меню</button><div class="music"><button id="wToggle" aria-label="Звук">🔊</button></div></div>
+    <div id="wBody">
+      <div id="wStage"><div id="wDisc"><div id="wPtr"></div><div id="wRot"><canvas id="wCv"></canvas><canvas id="wLb"></canvas></div><div id="wHub"><b></b></div></div></div>
+      <div id="wInfo">
+        <div id="wText" aria-live="polite"><div id="wCols"></div><div id="wMods"></div><div id="wTask"></div></div>
+        <button class="btn" id="wGo">Крутить</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1071,13 +1133,15 @@ const RUNS = [
   {id:"sil", tile:["one sil","ch/luffy"], name:"Силуэт",
    items:CHAR_LIST, distract:[...OTHERS,...HASHIRA], view:"sil", n:10, sec:10},
   {id:"stolp", tc:"#d60010", tile:["many","stolp/th-giyu","stolp/th-shinobu","stolp/th-rengoku","stolp/th-mitsuri","stolp/th-tengen","stolp/th-muichiro","stolp/th-sanemi"], name:"Угадай столпа", open:true},
+  {id:"wheel", name:"Колесо", wheel:true, tile:[""]},
   {id:"gridSil", tile:["many","th/saitama","th/levi","th/zoro","th/light"], name:"Все силуэты", grid:true},
   {id:"gridHashira", tc:"hsl(255 40% 46%)", tile:["many","stolp/th-obanai","stolp/th-gyomei","stolp/th-shinobu"], name:"Все столпы", grid:true},
 ];
-$("gList").innerHTML = RUNS.map((r,k)=>`<button class="setcard${r.open?" wide":""}" data-k="${k}"${r.tc?` style="--tc:${r.tc}"`:""}><div class="tpic ${r.tile[0]}">${r.tile.slice(1).map(s=>`<img src="${art(s)}" alt="" loading="lazy">`).join("")}</div>
+$("gList").innerHTML = RUNS.map((r,k)=>`<button class="setcard${r.open||r.wheel?" wide":""}" data-k="${k}"${r.tc?` style="--tc:${r.tc}"`:""}><div class="${r.wheel?"wtile":"tpic "+r.tile[0]}">${r.tile.slice(1).map(s=>`<img src="${art(s)}" alt="" loading="lazy">`).join("")}</div>
   <div class="cp"><b>${r.name}</b></div></button>`).join("");
 document.querySelectorAll("#gList .setcard").forEach(b=>b.onclick=()=>{
   const r=RUNS[+b.dataset.k];
+  if(r.wheel){ openWheel(); return; }
   if(r.open){ openStolp(level); return; }
   if(r.grid){
     $("gPick").style.display="none"; $("gGrid").style.display="block";
@@ -1437,14 +1501,14 @@ const inQuiz=()=>$("quiz").classList.contains("on") && $("qRun").style.display==
 function musicSync(){
   music.volume=mVol/100; stolpMusic.volume=Math.min(1,mVol/100*0.35); // опенинг заметно тише боёв
   quizMusic.volume=Math.min(1,mVol/100*0.25);
-  ["mToggle","sToggle","qToggle"].forEach(id=>$(id).textContent = mOn&&mVol>0 ? "🔊" : "🔇"); $("mVol").value=$("sVol").value=$("qVol").value=mVol;
+  ["mToggle","sToggle","qToggle","wToggle"].forEach(id=>$(id).textContent = mOn&&mVol>0 ? "🔊" : "🔇"); $("mVol").value=$("sVol").value=$("qVol").value=mVol;
   const on=mOn && mVol>0 && !document.hidden;
   if(on && inBattle()) music.play().catch(()=>{}); else music.pause();
   if(on && inStolp()) stolpMusic.play().catch(()=>{}); else stolpMusic.pause();
   if(on && inQuiz()) quizMusic.play().catch(()=>{}); else quizMusic.pause();
 }
 const musicSave=()=>{ try{ localStorage.setItem("musicOn",mOn?"1":"0"); localStorage.setItem("musicVol",mVol); }catch(e){} };
-$("mToggle").onclick=$("sToggle").onclick=$("qToggle").onclick=()=>{ mOn=!mOn; if(mOn&&mVol===0) mVol=20; musicSave(); musicSync(); };
+$("mToggle").onclick=$("sToggle").onclick=$("wToggle").onclick=$("qToggle").onclick=()=>{ mOn=!mOn; if(mOn&&mVol===0) mVol=20; musicSave(); musicSync(); };
 $("mVol").oninput=$("sVol").oninput=$("qVol").oninput=e=>{ mVol=+e.target.value; mOn=mVol>0; musicSave(); musicSync(); };
 document.addEventListener("visibilitychange",musicSync);
 setInterval(musicSync,500); // старт/стоп при входе в бой, финале, меню и смене вкладки
@@ -1699,6 +1763,149 @@ function openQuiz(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="quiz"));
   loadQuiz(); if(id) startQuiz(id);
 }
+
+// ================= КОЛЕСО =================
+// Крутишь, пока не выпадет цвет волос; баф/дебаф меняет раунд. Потом минута: люди сами называют персонажей, игра ничего не проверяет.
+const W_SEC=60, W_EASE=3.4, W_GRIP=2.8; // секунды раунда; плавность торможения колеса; насколько штырёк держит колесо в конце (1 — не держит)
+const W_COLORS=[["Чёрные","#151515"],["Белые","#e6e9ee"],["Блонд","#f2cf5b"],["Рыжие","#e8772e"],["Красные","#d62828"],["Розовые","#ff7eb6"],["Фиолетовые","#8e5cd9"],["Синие","#3f86e0"],["Зелёные","#3cb371"],["Каштановые","#7a4a2a"]];
+// Новый баф или дебаф = строка здесь. k: buff | debuff | task; sec — прибавка ко времени, need — сколько цветов, task — случайное задание
+const W_MODS=[
+  {n:"+15 секунд", k:"buff", sec:15},
+  {n:"Два цвета", k:"buff", need:2},
+  {n:"−10 секунд", k:"debuff", sec:-10},
+  {n:"Задание", k:"task", task:true},
+  {n:"Одно аниме", k:"title", title:true}, // вместо цвета: игрок сам выбирает аниме, а цвета выходят по одному всю минуту
+];
+const W_KIND={buff:"#14a44d", debuff:"#d60010", task:"#6b6b6b", title:"#fff"};
+const W_TASKS=["Имя на согласную","Имя на гласную","Имя короче 5 букв","Имя длиннее 6 букв","Только девушки","Только парни","Только не главные герои","Только в очках, шапке или маске","Только с оружием","Не больше одного из каждого аниме","Только аниме старше 2010 года","К каждому назови аниме","Имя на последнюю букву предыдущего"];
+const W_NOTITLE=["Не больше одного из каждого аниме","Только аниме старше 2010 года","К каждому назови аниме"]; // с «Одним аниме» не имеют смысла
+let W=null, wRot=0, wLast=[], wItems=null, wTaskDeck=[];
+const wRound=()=>({phase:"idle",cols:[],mods:[],need:1,sec:W_SEC,task:"",title:false,deck:[],timer:0,raf:0});
+// синий и жёлтый никогда не рядом: ни на колесе, ни парой в «Двух цветах»
+const wFlag=(a,b)=>["Блонд","Синие"].includes(a)&&["Блонд","Синие"].includes(b)&&a!==b;
+function wLayout(){ // бафы и дебафы равномерно между цветами
+  const c=shuffle(W_COLORS), m=shuffle(W_MODS), out=[]; let ci=0;
+  m.forEach((x,i)=>{ const upto=Math.round((i+1)*c.length/m.length); while(ci<upto){ const [n,col]=c[ci++]; out.push({n,c:col}); } out.push({n:x.n,m:x}); });
+  const d=Math.abs(out.findIndex(x=>x.n==="Блонд")-out.findIndex(x=>x.n==="Синие"));
+  return Math.min(d,out.length-d)<5?wLayout():out;
+}
+function wDraw(){
+  const cv=$("wCv"), size=cv.width=cv.height=1400, x=cv.getContext("2d"), lb=$("wLb"), r=size/2, seg=2*Math.PI/wItems.length;
+  lb.width=lb.height=size; const y=lb.getContext("2d"); x.translate(r,r); y.translate(r,r);
+  wItems.forEach((it,i)=>{
+    const a=-Math.PI/2+i*seg, col=it.m?W_KIND[it.m.k]:it.c;
+    x.beginPath(); x.moveTo(0,0); x.arc(0,0,r-14,a,a+seg); x.closePath();
+    x.fillStyle=it.m?"#000":col; x.fill();
+    if(it.m){ x.save(); x.clip(); x.strokeStyle=col; x.lineWidth=52; x.stroke(); x.restore(); }
+    x.beginPath(); x.moveTo(0,0); x.arc(0,0,r-14,a,a+seg); x.closePath(); x.strokeStyle="#fff"; x.lineWidth=5; x.stroke();
+    if(!it.m) return; // цвета без подписи, подписаны только бафы, дебафы и задание
+    y.save(); y.rotate(a+seg/2); y.textAlign="right"; y.textBaseline="middle"; y.fillStyle="#fff"; y.strokeStyle="#000"; y.lineWidth=13; y.lineJoin="round"; // все надписи белые в чёрной обводке
+    y.font='76px Kurilka, sans-serif'; const w=y.measureText(it.n).width, max=r*.62; if(w>max) y.font=`${76*max/w}px Kurilka, sans-serif`;
+    y.strokeText(it.n,r-58,4); y.fillText(it.n,r-58,4); y.restore();
+  });
+  x.beginPath(); x.arc(0,0,r-8,0,7); x.strokeStyle="#fff"; x.lineWidth=14; x.stroke();
+}
+// звуки из медиатеки, слушаются общей кнопки звука
+const wBuf={}; let wAC=null;
+function wSndLoad(){
+  try{ wAC=wAC||new (window.AudioContext||window.webkitAudioContext)(); if(wAC.state==="suspended") wAC.resume(); }catch(e){ return; }
+  ["tick","go","hit","buff","debuff","task","sec1","sec2","end"].forEach(n=>{ if(!wBuf[n]) wBuf[n]=fetch(`audio/wheel-${n}.m4a`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>wAC.decodeAudioData(b,ok,no))).then(b=>wBuf[n]=b).catch(()=>{ wBuf[n]=null; }); });
+}
+function wSnd(n,k,rate){ // k — громкость относительно ползунка
+  const b=wBuf[n]; if(!mOn||mVol<=0||!wAC||!b||!b.duration) return;
+  const s=wAC.createBufferSource(), g=wAC.createGain(); s.buffer=b; s.playbackRate.value=rate||1; g.gain.value=Math.min(1,mVol/100*k); s.connect(g).connect(wAC.destination); s.start();
+}
+// щелчки язычка на весь оборот сразу, по часам звука: ровно на границах секторов, к остановке всё реже, громче и ниже
+let wTk=null; // {g, src}
+const wTkVol=()=>{ if(wTk) wTk.g.gain.value=mOn?Math.min(.5,mVol/100):0; };
+function wTkStop(){ if(wTk){ wTk.src.forEach(s=>{ try{ s.stop(); }catch(e){} }); wTk=null; } }
+const wTimes=(from,to,seg,dur)=>{ const o=[]; for(let k=Math.floor(from/seg)+1;k*seg<to;k++) o.push(dur*(1-Math.pow(1-(k*seg-from)/(to-from),1/W_EASE))); return o; };
+function wTicks(times){
+  wTkStop(); const b=wBuf.tick; if(!wAC||!b||!b.duration) return;
+  const g=wAC.createGain(); g.connect(wAC.destination); wTk={g,src:[]}; wTkVol(); const t0=wAC.currentTime;
+  times.forEach((t,i)=>{ const q=Math.min(1,(t-(i?times[i-1]:0))/300), s=wAC.createBufferSource(), v=wAC.createGain();
+    s.buffer=b; s.playbackRate.value=1.12-q*.17; v.gain.value=.45+q*1.55; s.connect(v).connect(g); s.start(t0+t/1000); wTk.src.push(s); });
+}
+const wTap=()=>{ try{ tg&&tg.HapticFeedback.selectionChanged(); }catch(e){} };
+function wPaint(){
+  const p=$("wPlay"), ph=W.phase;
+  p.classList.toggle("run",ph==="run"); p.classList.toggle("over",ph==="over"); if(ph!=="run") p.classList.remove("last");
+  $("wCols").className=W.title&&!W.cols.length?"ttl":W.cols.length>1?"two":"";
+  $("wCols").innerHTML=W.title&&!W.cols.length?"<span>Выбери одно аниме</span>":W.cols.map(c=>`<span style="background:${c.c}">${c.n}</span>`).join("");
+  $("wMods").innerHTML=W.mods.filter(m=>!m.task&&!(m.title&&!W.cols.length)).map(m=>`<span style="--k:${m.title?"#6b6b6b":W_KIND[m.k]}">${m.n}</span>`).join("");
+  $("wTask").textContent=W.task;
+  $("wHub").firstElementChild.textContent=ph==="over"?"Время!":ph==="run"?W.left:"";
+  $("wGo").disabled=ph==="spin";
+  $("wGo").textContent={idle:"Крутить",spin:"Крутить",more:"Крутить дальше",ready:`Старт · ${W.sec} сек`,run:W.title?"Дальше →":"Стоп",over:"Новый раунд"}[ph];
+}
+function wSpin(){
+  // уже выпавшее в этом раунде и цвета прошлого раунда не повторяются
+  const ok=wItems.map((it,i)=>i).filter(i=>{ const it=wItems[i]; return it.m?!W.mods.includes(it.m)&&!(it.m.title&&W.need>1):!W.cols.includes(it)&&!wLast.includes(it)&&!W.cols.some(c=>wFlag(c.n,it.n)); });
+  const i=ok[Math.random()*ok.length|0], n=wItems.length, seg=360/n, me=W;
+  const from=wRot, stop=(n-1-i+1-Math.pow(1-(.18+Math.random()*.6),1/W_GRIP))*seg, to=from-from%360+360*6+stop, dur=5200, t0=performance.now();
+  W.phase="spin"; wPaint(); wSnd("go",2); const times=wTimes(from,to,seg,dur); wTicks(times);
+  // чем медленнее крутится, тем заметнее рывки: после щелчка перескок, перед следующим штырьком колесо притормаживает
+  const k0=Math.floor(from/seg)+1, grip=times.map((t,j)=>j+1<times.length?1+(W_GRIP-1)*Math.min(1,Math.max(0,times[j+1]-t-40)/180):W_GRIP);
+  let last=Math.floor(from/seg), heard=0;
+  const step=now=>{
+    if(W!==me) return;
+    const t=Math.min(1,Math.max(0,(now-t0)/dur)); const at=(from+(to-from)*(1-Math.pow(1-t,W_EASE)))/seg, k=Math.floor(at);
+    wRot=(k+1-Math.pow(1-(at-k),grip[k-k0]||1))*seg; $("wRot").style.transform=`rotate(${wRot}deg)`;
+    const s=Math.floor(wRot/seg); if(s!==last){ last=s; if(now-heard>45){ heard=now; wTap(); } } wTkVol();
+    if(t<1) W.raf=requestAnimationFrame(step); else wLand(wItems[i]);
+  };
+  W.raf=requestAnimationFrame(step);
+}
+function wLand(it){
+  wRot%=360; const snd=it.m&&!it.m.title?it.m.k:"hit"; wSnd(snd,1.8,{hit:.6,buff:.75,task:.75}[snd]); // тон ниже (просьба Руслана) haptic(it.m&&it.m.k==="debuff"?"error":"success");
+  if(it.m){ const m=it.m; W.mods.push(m); W.sec=Math.max(5,W.sec+(m.sec||0)); W.need=Math.max(W.need,m.need||1);
+    if(m.task){ if(!wTaskDeck.length) wTaskDeck=shuffle(W_TASKS); W.task=wTaskDeck.pop(); } }
+  else W.cols.push(it);
+  if(it.m&&it.m.title){
+    W.title=true;
+    if(W_NOTITLE.includes(W.task)) W.task=shuffle(W_TASKS.filter(t=>!W_NOTITLE.includes(t)))[0];
+  }
+  W.phase=W.title||W.cols.length>=W.need?"ready":"more"; wPaint();
+}
+// «Одно аниме»: следующий цвет; все десять по кругу, один и тот же подряд не выходит
+function wNext(){
+  const prev=W.cols[0]; if(!W.deck.length){ W.deck=shuffle(wItems.filter(it=>!it.m)); if(W.deck[W.deck.length-1]===prev) W.deck.unshift(W.deck.pop()); }
+  W.cols=[W.deck.pop()];
+}
+function wRun(){
+  if(W.title) wNext();
+  W.phase="run"; W.left=W.sec; const end=Date.now()+W.sec*1000; wPaint(); wSnd("go",2);
+  W.timer=setInterval(()=>{
+    const l=Math.max(0,Math.ceil((end-Date.now())/1000)); if(l===W.left) return;
+    W.left=l; if(l<=0){ wOver(); return; }
+    $("wHub").firstElementChild.textContent=l;
+    wSnd(l%2?"sec1":"sec2",l<=10?2.6:.7); // часы с маятником: тихо, последние 10 секунд громко
+    if(l<=10){ $("wPlay").classList.add("last"); wTap(); }
+  },100);
+}
+function wOver(){ clearInterval(W.timer); wLast=W.title?[]:W.cols; W.phase="over"; wSnd("end",2); haptic("warning"); wPaint(); }
+function wStop(){ if(W){ clearInterval(W.timer); cancelAnimationFrame(W.raf); wTkStop(); W=null; } }
+$("wGo").onclick=()=>{
+  wSndLoad();
+  if(W.phase==="over"){ W=wRound(); wPaint(); wSpin(); }
+  else if(W.phase==="idle"||W.phase==="more") wSpin();
+  else if(W.phase==="ready") wRun();
+  else if(W.phase==="run"){ if(W.title){ wNext(); wSnd("go",2); wTap(); wPaint(); } else wOver(); }
+};
+document.addEventListener("keydown",e=>{ if(W && !e.repeat && (e.code==="Space"||e.key==="Enter")){ e.preventDefault(); if(!$("wGo").disabled) $("wGo").click(); } });
+function openWheel(){
+  if(R && $("gRun").style.display!=="none") $("gMenu").click();
+  document.body.classList.add("wheelmode");
+  document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="wheel"));
+  $("wPlay").style.display=""; $("wPlay").style.display="flex"; window.scrollTo(0,0);
+  wStop(); wSndLoad(); W=wRound(); wLast=[]; wItems=wLayout(); wDraw(); wPaint(); musicSync();
+  document.fonts.load("76px Kurilka","Рыжие").then(()=>{ if(W) wDraw(); }).catch(()=>{});
+}
+$("wMenu").onclick=()=>{
+  wStop(); $("wPlay").style.display="none"; document.body.classList.remove("wheelmode");
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.s==="guess"));
+  document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="guess"));
+};
 
 // ================= ПРАЗДНИК НА WINNER =================
 const applause=new Audio("audio/applause.mp3");
@@ -1983,8 +2190,8 @@ if(tg){
   ["setHeaderColor","setBackgroundColor","setBottomBarColor"].forEach(f=>{ try{ tg[f]("#000000"); }catch(e){} });
   try{ tg.disableVerticalSwipes(); }catch(e){} // свайп вниз не закрывает игру посреди раунда
   // системная кнопка «Назад» в шапке Telegram ведёт в меню
-  const backs=[["kTitles","kTitlesX"],["kSand","kSandX"],["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"]];
-  const open=()=>backs.find(([v])=>$(v).style.display==="block" && $(v).closest(".screen").classList.contains("on"));
+  const backs=[["kTitles","kTitlesX"],["kSand","kSandX"],["vTitles","vTitlesX"],["vSheet","vSheetX"],["sPlay","sMenu"],["sEnd","sBack"],["sIntro","sOut"],["gRun","gMenu"],["gEnd","gBack"],["gGrid","gGridBack"],["kPlay","kMenu"],["kEnd","kOther"],["qRun","qMenu"],["qEnd","qBack"],["wPlay","wMenu"]];
+  const open=()=>backs.find(([v])=>["block","flex"].includes($(v).style.display) && $(v).closest(".screen").classList.contains("on"));
   tg.BackButton.onClick(()=>{ const b=open(); if(b) $(b[1]).click(); });
   setInterval(()=>{ open() ? tg.BackButton.show() : tg.BackButton.hide(); },300);
 }
@@ -1992,6 +2199,7 @@ if(tg){
 { const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("pool")||new URLSearchParams(location.search).get("app")||"";
   if(!sp || /^vote/i.test(sp)) openVote(); // «Топ» — стартовая вкладка
   else if(/stolp/i.test(sp)) openStolp();
+  else if(/^wheel/i.test(sp)) openWheel();
   else if(/^quiz/i.test(sp)) openQuiz(String(sp).split("_")[1]); // ?startapp=quiz или quiz_aot
   else { const n=+(String(sp).match(/\d+/)||[0])[0]; if(n>=1&&n<=SETS.length){ document.querySelector('.tab[data-s="king"]').click(); startKing(n-1); } } }
 </script>
